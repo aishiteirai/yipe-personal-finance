@@ -56,12 +56,17 @@ continua funcionando durante a migração e será removido na etapa 5.
 | Dados do servidor | **TanStack Query 5** | Cache, loading/erro, recarregar ao voltar para o app |
 | Build/dev | **Vite 8** | Dev server com proxy `/api` → `:8080` |
 | Ícones | **Ionicons 8** | Padrão do Ionic |
-| Testes | **Vitest 5** + **Testing Library** (jsdom) | Unidade/componente; Playwright para ponta a ponta mais adiante |
+| Testes | **Vitest 5** (jsdom) para lógica, cliente HTTP e renderização simples; **Playwright 1.63** (`e2e/`) para interações | No jsdom o Ionic não recebe props/eventos do React de forma confiável: formulários são testados no navegador real, com a API simulada por `page.route` |
 | Formatação | `Intl.NumberFormat('pt-BR')` / `Intl.DateTimeFormat` | R$ 1.234,56 e datas BR sem biblioteca |
 | A definir na etapa 3 | formulários (**react-hook-form + zod**), gráficos (**Chart.js 4**) | Escolhidos quando a primeira tela precisar |
 
-Estrutura: `src/pages` (uma por tela), `src/components`, `src/api` (cliente HTTP + tipos), `src/theme`
-(tokens do `DESIGN.md` aplicados às variáveis do Ionic).
+Estrutura: `src/pages` (uma por tela), `src/components`, `src/api` (cliente HTTP, hooks do TanStack Query,
+tipos gerados), `src/lib` (dinheiro, datas, regras de lançamento), `src/auth`, `src/theme` (tokens do
+`DESIGN.md` aplicados ao Ionic + estilos das telas), `e2e/` (Playwright).
+
+**Onde o frontend roda durante a migração:** o backend serve o build em **`/app`** (`SpaController`;
+o `pom.xml` copia `frontend/dist` para o jar quando ele existe, e `make run`/`make backend-build` geram o build
+se houver Node). As telas antigas continuam em `/dashboard` e as duas convivem até a etapa 5.
 
 > **npm:** use `npm ci` (funciona com o npm 10 do Node 22). Para *adicionar* dependências use npm 11+
 > (`npx npm@11 install <pacote>`): o npm 10 tem um bug com dependências opcionais do Vite 8.
@@ -131,7 +136,7 @@ O app continua utilizável o tempo todo; cada etapa é um PR.
 |---|---|---|
 | 1 | Monorepo `backend/ frontend/ mobile/ docs/`, Makefile, CI por parte, esqueleto do frontend com a navegação final | ✅ |
 | 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ✅ |
-| 3 | Telas novas, uma por vez: Lançar (folha rápida), Início, Extrato, Faturas, Importar, Orçamento, Configurações | ⏳ |
+| 3 | Telas novas, uma por vez. **Feitas:** Login, Lançar, Início, Extrato, Mais. **Faltam:** Faturas, Importar, Orçamento, Configurações | 🚧 |
 | 4 | App empacota o frontend; tela de conexão vira parte do frontend; recursos nativos | ⏳ |
 | 5 | Remover Thymeleaf/HTMX/Bootstrap do backend; backend serve `frontend/dist` | ⏳ |
 

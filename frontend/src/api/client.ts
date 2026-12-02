@@ -14,6 +14,7 @@ import type { components } from './schema';
 export type Schemas = components['schemas'];
 
 const BASE_URL_KEY = 'yipe.apiBaseUrl';
+export const UNAUTHORIZED_EVENT = 'yipe:unauthorized';
 const TOKEN_KEY = 'yipe.token';
 
 function read(key: string): string | null {
@@ -77,7 +78,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(0, 'Sem conexão com o servidor YIPE.');
   }
 
-  if (response.status === 401) write(TOKEN_KEY, null);
+  if (response.status === 401 && token) {
+    write(TOKEN_KEY, null);
+    // Avisa a interface (AuthProvider) para voltar à tela de login.
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+  }
   if (!response.ok) {
     let detail = `Erro ${response.status}`;
     let fieldErrors: Record<string, string> = {};
@@ -111,8 +116,4 @@ export async function logout(): Promise<void> {
   }
 }
 
-/** "1234.56" → "R$ 1.234,56". A API envia dinheiro como string para não perder precisão. */
-const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-export function formatMoney(amount: string): string {
-  return BRL.format(Number(amount));
-}
+export { formatMoney } from '../lib/money';

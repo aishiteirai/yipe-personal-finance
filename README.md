@@ -22,11 +22,17 @@ make dev          # backend em modo dev (banco em memória + dados de exemplo)
 make test         # testes de todas as partes
 ```
 
-Frontend novo (em construção):
+**Telas novas (mobile-first):** com o backend rodando, abra **`/app`** (ex.: `http://localhost:8080/app`, ou
+`https://SEU-PC.ts.net/app` no celular). Já tem Início, Lançar, Extrato; o resto abre a versão antiga em `/dashboard`.
+O `make run` inclui as telas novas automaticamente se o Node estiver instalado.
+
+Desenvolvendo o frontend:
 
 ```bash
 make frontend-install
-make frontend-dev   # http://localhost:5173, usando o backend em :8080
+make frontend-dev   # http://localhost:5173/app/, usando o backend em :8080
+make frontend-test  # typecheck + Vitest
+npm --prefix frontend run e2e   # Playwright (navegador real, API simulada)
 ```
 
 ## Documentação

@@ -1,8 +1,10 @@
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
-import { EmBreve } from '../components/EmBreve';
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, useIonToast } from '@ionic/react';
+import { checkmarkCircle } from 'ionicons/icons';
+import { TransactionForm } from '../components/TransactionForm';
 
-/** Formulário rápido em folha que sobe de baixo. */
+/** Lançamento rápido: o formulário fica aberto e limpo depois de salvar, para lançar vários seguidos. */
 export default function Lancar() {
+  const [toast] = useIonToast();
   return (
     <IonPage>
       <IonHeader>
@@ -10,8 +12,12 @@ export default function Lancar() {
           <IonTitle>Novo lançamento</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent fullscreen>
-        <EmBreve tela="Novo lançamento" />
+      <IonContent>
+        <div className="page-narrow">
+          <TransactionForm
+            onSaved={(message) => toast({ message, duration: 1800, position: 'top', icon: checkmarkCircle, color: 'success' })}
+          />
+        </div>
       </IonContent>
     </IonPage>
   );

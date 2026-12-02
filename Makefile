@@ -5,7 +5,7 @@ BACKEND_JAR := backend/target/yipe-finance-0.0.1-SNAPSHOT.jar
 
 .PHONY: help run dev build test \
         backend-build backend-test backend-run backend-dev \
-        frontend-install frontend-dev frontend-test frontend-build api-types \
+        frontend-install frontend-dev frontend-test frontend-build frontend-dist api-types \
         mobile-sync
 
 help:
@@ -28,7 +28,8 @@ help:
 
 # ---------- Backend (Spring Boot) ----------
 
-backend-build:
+# Inclui o frontend novo no jar (servido em /app) quando o Node estiver instalado.
+backend-build: frontend-dist
 	mvn -q -f backend/pom.xml -DskipTests package
 
 backend-test:
@@ -55,6 +56,15 @@ frontend-test:
 
 frontend-build:
 	npm --prefix frontend run build
+
+# Build do frontend só se houver Node; sem Node, o backend sobe só com as telas antigas.
+frontend-dist:
+	@if command -v npm >/dev/null 2>&1; then \
+		[ -d frontend/node_modules ] || npm --prefix frontend ci; \
+		npm --prefix frontend run build; \
+	else \
+		echo "Aviso: Node/npm não encontrado; o jar sai sem o frontend novo (/app)."; \
+	fi
 
 # Rode depois de mudar a API: atualiza openapi.json e schema.d.ts (ambos versionados).
 api-types: backend-build

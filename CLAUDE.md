@@ -15,7 +15,7 @@ Architecture, tech choices and migration stages: `docs/arquitetura.md` (read it 
 - `make run` — backend with persistent H2 in `./data` (`YIPE_DATA_DIR`), creds `YIPE_USER`/`YIPE_PASSWORD`
 - `make dev` — backend dev profile (in-memory + sample data)
 - `make backend-test` / `mvn -q -f backend/pom.xml test`
-- `make frontend-dev` (Vite :5173, proxies /api → :8080) / `make frontend-test` (typecheck + vitest) / `make frontend-build`
+- `make frontend-dev` (Vite :5173/app/, proxies /api → :8080) / `make frontend-test` (typecheck + vitest) / `make frontend-build` / `npm --prefix frontend run e2e` (Playwright, mocked API in `e2e/api-mock.ts`)
 - `make mobile-sync`
 - `make api-types` — regenerate `frontend/src/api/openapi.json` + `schema.d.ts` from the running API
 - Frontend deps: `npm ci` works on npm 10; to add packages use npm 11 (`npx npm@11 install ...`) — npm 10 crashes on Vite 8 optional peers
@@ -31,5 +31,6 @@ Architecture, tech choices and migration stages: `docs/arquitetura.md` (read it 
 - Bank statement import (OFX/CSV: Itaú, Nubank, Mercado Pago): `importer/` parses, `StatementImportService` classifies/dedups (`id_externo`, V5), `CategorySuggester` learns from history. See `docs/importacao.md`
 - Remember-me uses persistent tokens (`persistent_logins`, V4) so the mobile app stays logged in across restarts
 - API (`/api/v1`, package `api/`): English camelCase JSON, money via `@Money` (string, 2 decimals), ISO dates, RFC 9457 errors (`ApiExceptionHandler`), nullable response fields need `@Schema(nullable = true)`. Bearer token auth (`security/`, `ApiSecurityConfig`, table `api_tokens` V6). After changing the API run `make api-types` (a test fails if `frontend/src/api/openapi.json` is stale)
+- New frontend is served by the backend at `/app` (`SpaController`, Vite `base: '/app/'`, router basename). Test Ionic interactions with Playwright, not jsdom (Ionic doesn't get React props/events in jsdom). For `aria-*` on Ionic components pass strings (`'true'`), not booleans
 - Legacy Thymeleaf only: HTMX fragments return `String` (template path); forms need `th:action` for CSRF
 - Entity fields: Portuguese (`nome`, `data`, `valor`); DTO fields: English
