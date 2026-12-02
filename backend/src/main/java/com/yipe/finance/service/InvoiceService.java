@@ -120,6 +120,23 @@ public class InvoiceService {
     }
 
     /**
+     * Faturas com valor a pagar e vencimento a partir de {@code from} (inclui atrasadas recentes),
+     * de todos os cartões, da que vence primeiro para a última.
+     */
+    public List<InvoiceData> upcoming(LocalDate from) {
+        List<InvoiceData> result = new ArrayList<>();
+        for (Card card : cardRepository.findAll()) {
+            for (String period : getInvoicePeriods(card.getNome())) {
+                if (dueDateOf(YearMonth.parse(period), card).isBefore(from)) continue;
+                InvoiceData invoice = getInvoice(card.getNome(), period);
+                if (invoice.getRestante().signum() > 0) result.add(invoice);
+            }
+        }
+        result.sort(Comparator.comparing(InvoiceData::getVencimento).thenComparing(InvoiceData::getCartaoNome));
+        return result;
+    }
+
+    /**
      * Registra o pagamento da fatura: um lançamento {@link TransactionType#INVOICE_PAYMENT} saindo da conta
      * bancária. É ele que desconta o cartão do saldo geral (as compras CREDIT não mexem no saldo).
      */

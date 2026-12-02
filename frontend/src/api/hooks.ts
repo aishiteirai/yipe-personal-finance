@@ -221,3 +221,10 @@ export function useDeleteSalary() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['salaries'] }),
   });
 }
+
+export function useUpcomingInvoices() {
+  return useQuery({
+    queryKey: ['invoices', 'upcoming'],
+    queryFn: () => api<Schemas['UpcomingInvoice'][]>('/invoices/upcoming'),
+  });
+}

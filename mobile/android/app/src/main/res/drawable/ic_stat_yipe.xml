@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone das notificações (monocromático, como o Android exige): o raio do YIPE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13.9,0L2.9,13.9h7.9L9.1,24L21.1,9.1h-8.2L15.8,0z" />
+</vector>

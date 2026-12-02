@@ -14,6 +14,8 @@
     "e2e": "playwright test --trace off"
   },
   "dependencies": {
+    "@capacitor/core": "8.3.7",
+    "@capacitor/local-notifications": "8.3.1",
     "@ionic/react": "9.0.12",
     "@ionic/react-router": "9.0.12",
     "@tanstack/react-query": "5.108.0",

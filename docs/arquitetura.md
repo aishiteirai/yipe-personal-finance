@@ -78,7 +78,8 @@ se houver Node). As telas antigas continuam em `/dashboard` e as duas convivem a
 | Casca nativa | **Capacitor 8** (Android) | Reaproveita o frontend; APK sem Android Studio (build no GitHub Actions) |
 | Telas | `frontend/dist` copiado para `www/app` (`scripts/copy-web.mjs`); `www/index.html` só redireciona para `/app/index.html` | Mesmo build do navegador, app instantâneo |
 | Servidor | Escolhido na tela "Conectar ao servidor" do frontend (só aparece com `window.Capacitor`) | Chamadas vão para `<servidor>/api/v1`, com CORS |
-| Plugins planejados | `@capacitor/app`, `@capacitor/preferences` (URL do servidor e token), receber arquivo pelo "Compartilhar" (OFX direto do e-mail), notificações locais (vencimento de fatura), biometria | |
+| Plugins | `@capacitor/app` (botão voltar), `@capacitor/local-notifications` (avisos de vencimento), **ShareTarget** (plugin próprio em `MainActivity`/`ShareTargetPlugin.java`: recebe OFX/CSV compartilhado) | URL do servidor e token ficam no `localStorage` da origem `https://localhost` do app |
+| Biometria | Adiada | Exigiria plugin de terceiros e protege pouco aqui: o servidor só é alcançável pela sua rede Tailscale e o token pode ser revogado (Sair / trocar senha). Reavaliar se o app for usado fora do celular pessoal |
 | Distribuição | APK em GitHub Releases, assinado pelos secrets `YIPE_KEYSTORE_*` | Ver `docs/mobile.md` |
 
 ---
@@ -137,8 +138,10 @@ O app continua utilizável o tempo todo; cada etapa é um PR.
 | 1 | Monorepo `backend/ frontend/ mobile/ docs/`, Makefile, CI por parte, esqueleto do frontend com a navegação final | ✅ |
 | 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ✅ |
 | 3 | Telas novas: Login, Lançar, Início, Extrato, Faturas, Importar, Orçamento, Configurações, Mais (com backup CSV) | ✅ |
-| 4 | App empacota o frontend; tela de conexão vira parte do frontend ✅ · recursos nativos (compartilhar OFX, aviso de vencimento, biometria) ⏳ | 🚧 |
+| 4 | App empacota o frontend; tela de conexão no frontend; "Compartilhar → YIPE" (OFX/CSV); avisos de vencimento de fatura. Biometria adiada (ver abaixo) | ✅ |
 | 5 | Remover Thymeleaf/HTMX/Bootstrap do backend; backend serve `frontend/dist` | ⏳ |
+
+Rota nova da API nesta etapa: `GET /api/v1/invoices/upcoming` (faturas a pagar de todos os cartões).
 
 ### Princípios do redesign (etapa 3)
 

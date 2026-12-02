@@ -60,6 +60,16 @@ Só aparelhos logados na sua conta Tailscale enxergam esse endereço. O YIPE **n
 
 Para mudar de servidor: **Mais → Trocar servidor**.
 
+### Recursos do app
+
+- **Compartilhar → YIPE:** no e-mail do banco ou no gerenciador de arquivos, toque em *Compartilhar* (ou
+  *Abrir com*) no `.ofx`/`.csv` e escolha **YIPE**. O app abre direto em *Importar extrato* com o arquivo
+  escolhido: é só dizer de qual conta/cartão é e revisar.
+- **Avisos de vencimento:** o app avisa às 9h, 2 dias antes e no dia do vencimento de cada fatura com valor a
+  pagar. Na primeira vez o Android pede permissão para notificações. Os avisos são refeitos sempre que você abre
+  o Início (pagou a fatura → o aviso some). Liga/desliga em **Mais → Avisos de vencimento de fatura**.
+  O Início também mostra os **próximos vencimentos**.
+
 > **Atualize o PC antes do app.** O app (a partir da etapa 4) conversa com a API `/api/v1`. Se o PC ainda estiver
 > com uma versão antiga do YIPE, a tela de conexão avisa ("não respondeu como o YIPE atualizado"): rode
 > `git pull` e `make run` no PC.
@@ -119,7 +129,8 @@ npx cap open android   # abre no Android Studio; ou: cd android && ./gradlew ass
   ou um mini-PC e só troque o endereço no app.
 - Baixar o backup CSV dentro do app ainda não funciona (o app avisa); use o navegador em `/app`.
   Enviar arquivos (importar extrato) funciona normalmente.
-- Ainda sem os recursos nativos planejados: "Compartilhar → YIPE" para OFX, aviso de vencimento de fatura e
-  biometria (próxima parte da etapa 4).
+- Os avisos são agendados no aparelho a partir do que o app viu na última abertura: uma fatura nova só ganha
+  aviso depois que você abrir o app.
+- Sem desbloqueio por digital por enquanto (ver `docs/arquitetura.md`).
 - Primeira versão com as telas dentro do APK: se o topo das telas ficar por baixo da barra de status do
   Android, avise (é ajuste de área segura).

@@ -397,6 +397,28 @@ class ApiIntegrationTest {
         }
 
         @Test
+        @DisplayName("próximos vencimentos: lista faturas a pagar e some depois de paga")
+        void upcomingInvoices() throws Exception {
+            LocalDate purchase = LocalDate.now();
+            createTransaction("{\"type\":\"CREDIT\",\"date\":\"" + purchase + "\",\"amount\":\"80.00\","
+                    + "\"account\":\"Cartão Nubank\",\"description\":\"Farmácia\"}");
+
+            MvcResult r = mvc.perform(auth(get("/api/v1/invoices/upcoming")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].card").value("Cartão Nubank"))
+                    .andExpect(jsonPath("$[0].remaining").value("80.00"))
+                    .andReturn();
+            String period = body(r).get(0).get("period").asText();
+
+            mvc.perform(auth(post("/api/v1/cards/Cartão Nubank/invoices/" + period + "/payments"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"account\":\"Itaú\",\"date\":\"" + purchase + "\",\"amount\":\"80.00\"}"))
+                    .andExpect(status().isCreated());
+            mvc.perform(auth(get("/api/v1/invoices/upcoming"))).andExpect(jsonPath("$", hasSize(0)));
+            mvc.perform(auth(get("/api/v1/invoices/upcoming")).param("overdueDays", "-1")).andExpect(status().isBadRequest());
+        }
+
+        @Test
         @DisplayName("configuração do orçamento: padrão, salvar, usar no cálculo e validar")
         void budgetSettings() throws Exception {
             mvc.perform(auth(get("/api/v1/budget/settings")))

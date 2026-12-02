@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   IonBackButton, IonButton, IonButtons, IonCheckbox, IonContent, IonFooter, IonHeader, IonIcon, IonItem, IonList,
   IonPage, IonSelect, IonSelectOption, IonSpinner, IonText, IonTitle, IonToolbar, useIonRouter,
@@ -11,6 +11,7 @@ import { dayLabel } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { TYPE_LABELS, type TransactionType } from '../lib/transactions';
 import { useNotify } from '../lib/useNotify';
+import { SHARED_FILE_EVENT, takePendingImport } from '../lib/native';
 
 type Row = Schemas['ImportRow'];
 const IGNORE = 'IGNORE';
@@ -18,6 +19,12 @@ const IGNORE = 'IGNORE';
 /** Importa OFX/CSV do Itaú, Nubank, Mercado Pago...: escolher arquivo → revisar → confirmar. */
 export default function Importar() {
   const [preview, setPreview] = useState<Schemas['ImportPreview'] | null>(null);
+  // Arquivo recebido por "Compartilhar → YIPE" volta para a etapa de envio, já escolhido.
+  useEffect(() => {
+    const onShared = () => setPreview(null);
+    window.addEventListener(SHARED_FILE_EVENT, onShared);
+    return () => window.removeEventListener(SHARED_FILE_EVENT, onShared);
+  }, []);
   return (
     <IonPage>
       <IonHeader>
@@ -36,9 +43,18 @@ function Upload({ onPreview }: { onPreview: (p: Schemas['ImportPreview']) => voi
   const cards = useCards();
   const previewMutation = useImportPreview();
   const [account, setAccount] = useState('');
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(() => takePendingImport());
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onShared = () => {
+      const shared = takePendingImport();
+      if (shared) setFile(shared);
+    };
+    window.addEventListener(SHARED_FILE_EVENT, onShared);
+    return () => window.removeEventListener(SHARED_FILE_EVENT, onShared);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

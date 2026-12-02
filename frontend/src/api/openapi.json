@@ -1006,6 +1006,42 @@
         }
       }
     },
+    "/api/v1/invoices/upcoming": {
+      "get": {
+        "tags": [
+          "Faturas"
+        ],
+        "summary": "Faturas a pagar de todos os cart\u00f5es (inclui atrasadas dos \u00faltimos dias), da que vence primeiro. Usado no In\u00edcio e nos avisos de vencimento do app.",
+        "operationId": "upcoming",
+        "parameters": [
+          {
+            "name": "overdueDays",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UpcomingInvoice"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/imports/{id}": {
       "get": {
         "tags": [
@@ -1982,6 +2018,46 @@
             "type": "string"
           },
           "label": {
+            "type": "string"
+          }
+        }
+      },
+      "UpcomingInvoice": {
+        "required": [
+          "card",
+          "dueDate",
+          "label",
+          "period",
+          "remaining",
+          "status",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "string",
+            "format": "decimal",
+            "example": 1234.56
+          },
+          "remaining": {
+            "type": "string",
+            "format": "decimal",
+            "example": 1234.56
+          },
+          "status": {
             "type": "string"
           }
         }

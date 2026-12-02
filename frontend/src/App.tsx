@@ -13,6 +13,9 @@ import Importar from './pages/Importar';
 import Orcamento from './pages/Orcamento';
 import Configuracoes from './pages/Configuracoes';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
+import { useEffect } from 'react';
+import { useIonRouter } from '@ionic/react';
+import { SHARED_FILE_EVENT, watchSharedFiles } from './lib/native';
 
 /** O build é servido em /app (ver vite.config.ts e SpaController no backend). */
 const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -37,6 +40,7 @@ function AuthGate() {
 function Tabs() {
   return (
     <IonReactRouter basename={BASENAME}>
+      <SharedFileWatcher />
         <IonTabs>
           <IonRouterOutlet>
             <Routes>
@@ -76,4 +80,18 @@ function Tabs() {
         </IonTabs>
     </IonReactRouter>
   );
+}
+
+/** App Android: extrato compartilhado com o YIPE abre direto a importação com o arquivo escolhido. */
+function SharedFileWatcher() {
+  const router = useIonRouter();
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    void watchSharedFiles(() => {
+      router.push('/importar', 'forward');
+      window.dispatchEvent(new Event(SHARED_FILE_EVENT));
+    }).then((s) => { stop = s; });
+    return () => stop?.();
+  }, [router]);
+  return null;
 }
