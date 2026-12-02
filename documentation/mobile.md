@@ -1,0 +1,113 @@
+# YIPE no celular (Android)
+
+O app Android é uma "casca" nativa ([Capacitor](https://capacitorjs.com)) que abre o seu servidor YIPE
+em tela cheia, com ícone próprio, sem barra de navegador e mantendo o login.
+Os dados continuam no **seu PC**. Nada passa por serviços de terceiros, e não há Open Finance nem assinatura.
+
+```
+Celular (app YIPE) ──Tailscale (VPN privada, grátis)──▶ PC (servidor YIPE + banco H2 em ./data)
+```
+
+## 1. Rodar o servidor no PC
+
+Defina um usuário e senha (o padrão `admin/admin` só serve para testes):
+
+```bash
+# Linux / macOS
+export YIPE_USER=seu_usuario
+export YIPE_PASSWORD='uma-senha-forte'
+mvn -q -DskipTests package
+java -jar target/yipe-finance-0.0.1-SNAPSHOT.jar
+```
+
+```powershell
+# Windows (PowerShell)
+$env:YIPE_USER="seu_usuario"; $env:YIPE_PASSWORD="uma-senha-forte"
+mvn -q -DskipTests package
+java -jar target\yipe-finance-0.0.1-SNAPSHOT.jar
+```
+
+- Os dados ficam em `./data/yipe.mv.db`. **Faça backup dessa pasta** (ou use *Importar/Exportar → CSV*).
+  Para mudar o local, use `YIPE_DATA_DIR=/caminho`.
+- `PORT=9090` muda a porta (padrão 8080).
+- `mvn spring-boot:run -Dspring-boot.run.profiles=dev` continua sendo o modo de desenvolvimento:
+  banco em memória com dados de exemplo.
+
+## 2. Tailscale (acesso do celular ao PC, de qualquer lugar)
+
+1. Instale o Tailscale no PC (<https://tailscale.com/download>) e no celular (Play Store). Entre com a mesma conta.
+   O plano pessoal é gratuito.
+2. No PC, publique o YIPE com HTTPS dentro da sua rede privada:
+
+   ```bash
+   tailscale serve --bg 8080
+   ```
+
+   O comando mostra um endereço como `https://meu-pc.tail1234.ts.net`. Esse é o endereço do app.
+   (Se o `serve` não estiver disponível, use `http://IP-TAILSCALE-DO-PC:8080`; o IP `100.x.y.z` aparece no app do Tailscale.)
+
+Só aparelhos logados na sua conta Tailscale enxergam esse endereço. O YIPE **não** fica exposto na internet.
+
+## 3. Instalar o app
+
+1. No GitHub, abra **Releases** do repositório e baixe o `yipe.apk` mais recente **pelo celular**.
+2. Abra o arquivo. O Android vai pedir para permitir "instalar apps desta fonte": permita.
+3. Abra o YIPE, digite o endereço do passo 2 e toque em **Conectar**.
+4. Faça login com **Manter conectado neste aparelho** marcado. O login vale por 90 dias e sobrevive a reinícios do servidor.
+
+Para mudar de servidor depois: menu lateral → **Trocar servidor** (só aparece dentro do app).
+
+## 4. Gerar o APK (GitHub Actions)
+
+O workflow `.github/workflows/android-apk.yml` compila o APK na nuvem (grátis) e:
+- em PRs que mexem em `mobile/`, só valida o build (APK fica em *Artifacts*);
+- em push na `main` (ou rodando manualmente em *Actions → App Android (APK) → Run workflow*),
+  publica uma Release `android-vN` com o `yipe.apk`.
+
+### Chave de assinatura (faça uma vez)
+
+O Android só instala uma atualização por cima se o APK novo tiver **a mesma assinatura**.
+Sem chave configurada, o workflow gera um APK de *debug* com assinatura diferente a cada build,
+e para atualizar você teria que desinstalar o app. Para evitar isso:
+
+```bash
+keytool -genkeypair -v -keystore yipe.jks -alias yipe -keyalg RSA -keysize 2048 -validity 10000
+```
+
+(o `keytool` vem com o Java que você já usa para rodar o YIPE). Depois, em
+**GitHub → Settings → Secrets and variables → Actions**, crie:
+
+| Secret | Valor |
+|---|---|
+| `YIPE_KEYSTORE_BASE64` | conteúdo do `yipe.jks` em base64 (Linux/macOS: `base64 -w0 yipe.jks`; PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("yipe.jks"))`) |
+| `YIPE_KEYSTORE_PASSWORD` | a senha escolhida no `keytool` |
+
+Guarde o `yipe.jks` em local seguro e **nunca** o coloque no repositório.
+
+### Build local (opcional)
+
+Com Android Studio/SDK instalados:
+
+```bash
+cd mobile
+npm install
+npx cap sync android
+npx cap open android   # abre no Android Studio; ou: cd android && ./gradlew assembleDebug
+```
+
+## Como o app funciona
+
+- `mobile/www/index.html` é a tela local de conexão: guarda o endereço do servidor, testa se ele responde
+  e então abre o YIPE. Se o PC estiver desligado, mostra o erro e um botão para tentar de novo.
+- O app acrescenta `YIPEApp` ao *user agent*; o `layout.html` usa isso para ligar a classe `in-app`
+  (respeita a área da barra de status e mostra o botão *Trocar servidor*).
+- O botão "voltar" do Android navega para a página anterior (plugin `@capacitor/app`).
+- Ícone e splash: `mobile/assets/` → `npm run assets` regenera os recursos Android.
+
+### Limitações conhecidas
+
+- O PC precisa estar ligado com o YIPE rodando. Para ficar sempre online, migre o servidor para uma VPS
+  ou um mini-PC e só troque o endereço no app.
+- Baixar arquivos (ex.: *Exportar CSV*) dentro do app ainda não funciona. Use o navegador para isso por enquanto.
+  Enviar arquivos (importar CSV) funciona normalmente.
+- As telas ainda carregam Bootstrap/HTMX/Chart.js de CDNs, então o celular precisa de internet além do Tailscale.

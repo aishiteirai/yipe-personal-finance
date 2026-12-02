@@ -171,7 +171,7 @@
                         <tr th:each="s : ${salaries}">
                             <td th:text="${s.nome}"></td>
                             <td th:text="${s.dia}"></td>
-                            <td>R$ <span th:text="${#numbers.formatDecimal(s.valor, 0, 'COMMA', 2, 'POINT')}"></span></td>
+                            <td>R$ <span th:text="${#numbers.formatDecimal(s.valor, 1, 'POINT', 2, 'COMMA')}"></span></td>
                             <td th:text="${s.conta}"></td>
                             <td>
                                 <a th:href="@{/settings(editType='salary', editId=${s.id})}" class="btn btn-sm btn-outline-warning btn-sm-action" title="Editar"><i class="bi bi-pencil"></i></a>

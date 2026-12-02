@@ -1,0 +1,88 @@
+name: App Android (APK)
+
+# Gera o APK do YIPE e publica numa Release do GitHub, pronta para baixar no celular.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      HAS_KEYSTORE: ${{ secrets.YIPE_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      - name: Preparar chave de assinatura
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          echo "${{ secrets.YIPE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/yipe.jks"
+          echo "YIPE_KEYSTORE_PATH=$RUNNER_TEMP/yipe.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar APK assinado (release)
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: mobile/android
+        env:
+          YIPE_KEYSTORE_PASSWORD: ${{ secrets.YIPE_KEYSTORE_PASSWORD }}
+          YIPE_KEY_ALIAS: yipe
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/yipe.apk"
+
+      - name: Compilar APK de debug (sem chave configurada)
+        if: env.HAS_KEYSTORE != 'true'
+        working-directory: mobile/android
+        run: |
+          echo "::warning::Secret YIPE_KEYSTORE_BASE64 não configurado: gerando APK de debug. Cada build terá uma assinatura diferente, então atualizar exigirá desinstalar o app (e perder o endereço salvo do servidor)."
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/yipe.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yipe-apk
+          path: yipe.apk
+
+      - name: Publicar Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v${{ github.run_number }}
+          name: YIPE Android v1.0.${{ github.run_number }}
+          body: |
+            Baixe o `yipe.apk` abaixo pelo celular e instale.
+            Passo a passo completo em `documentation/mobile.md`.
+          files: yipe.apk
+          make_latest: true

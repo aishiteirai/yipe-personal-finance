@@ -36,7 +36,7 @@
                 <div class="col-md-6">
                     <div class="metric-card">
                         <h6><i class="bi bi-credit-card-2-front"></i> Total da Fatura</h6>
-                        <h3 class="mb-0">R$ <span th:text="${#numbers.formatDecimal(invoice.total, 0, 'COMMA', 2, 'POINT')}"></span></h3>
+                        <h3 class="mb-0">R$ <span th:text="${#numbers.formatDecimal(invoice.total, 1, 'POINT', 2, 'COMMA')}"></span></h3>
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -60,7 +60,7 @@
                                 <td th:text="${t.data}"></td>
                                 <td th:text="${t.descricao}"></td>
                                 <td th:text="${t.categoria}"></td>
-                                <td>R$ <span th:text="${#numbers.formatDecimal(t.valor, 0, 'COMMA', 2, 'POINT')}"></span></td>
+                                <td>R$ <span th:text="${#numbers.formatDecimal(t.valor, 1, 'POINT', 2, 'COMMA')}"></span></td>
                                 <td th:text="${t.parcela}"></td>
                             </tr>
                         </tbody>

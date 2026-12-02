@@ -42,7 +42,7 @@
                 <template x-if="!editing">
                     <div class="dash-card-value" @click="editing = true" role="button" tabindex="0"
                          th:classappend="${saldoGeral >= 0} ? 'text-success' : 'text-danger'"
-                         th:text="|R$ ${#numbers.formatDecimal(saldoGeral, 0, 'COMMA', 2, 'POINT')}|">
+                         th:text="|R$ ${#numbers.formatDecimal(saldoGeral, 1, 'POINT', 2, 'COMMA')}|">
                     </div>
                 </template>
                 <template x-if="editing">
@@ -62,7 +62,7 @@
                     </form>
                 </template>
                 <div class="dash-card-sublabel" x-show="!editing">
-                    Investido: R$ <span th:text="${#numbers.formatDecimal(totalInvestido, 0, 'COMMA', 2, 'POINT')}"></span>
+                    Investido: R$ <span th:text="${#numbers.formatDecimal(totalInvestido, 1, 'POINT', 2, 'COMMA')}"></span>
                 </div>
             </div>
         </div>
@@ -75,9 +75,9 @@
                     <i class="bi bi-info-circle ms-1" data-bs-toggle="tooltip"
                        title="Total de gastos em débito e VR no dia de hoje. Crédito incluso separadamente."></i>
                 </div>
-                <div class="dash-card-value" th:text="|R$ ${#numbers.formatDecimal(gastoDebHoje, 0, 'COMMA', 2, 'POINT')}|"></div>
+                <div class="dash-card-value" th:text="|R$ ${#numbers.formatDecimal(gastoDebHoje, 1, 'POINT', 2, 'COMMA')}|"></div>
                 <div class="dash-card-sublabel">
-                    Crédito: R$ <span th:text="${#numbers.formatDecimal(gastoCredHoje, 0, 'COMMA', 2, 'POINT')}"></span>
+                    Crédito: R$ <span th:text="${#numbers.formatDecimal(gastoCredHoje, 1, 'POINT', 2, 'COMMA')}"></span>
                 </div>
             </div>
         </div>
@@ -90,7 +90,7 @@
                     <i class="bi bi-info-circle ms-1" data-bs-toggle="tooltip"
                        title="Total de receitas (salário, rendimentos) no período selecionado."></i>
                 </div>
-                <div class="dash-card-value text-success" th:text="|R$ ${#numbers.formatDecimal(entradasMes, 0, 'COMMA', 2, 'POINT')}|"></div>
+                <div class="dash-card-value text-success" th:text="|R$ ${#numbers.formatDecimal(entradasMes, 1, 'POINT', 2, 'COMMA')}|"></div>
                 <div class="dash-card-sublabel" th:text="${mesesPt[mesSelecionado - 1]}"></div>
             </div>
         </div>
@@ -103,9 +103,9 @@
                     <i class="bi bi-info-circle ms-1" data-bs-toggle="tooltip"
                        title="Total de despesas (débito, crédito, VR) no período selecionado."></i>
                 </div>
-                <div class="dash-card-value text-danger" th:text="|R$ ${#numbers.formatDecimal(despesasMes, 0, 'COMMA', 2, 'POINT')}|"></div>
+                <div class="dash-card-value text-danger" th:text="|R$ ${#numbers.formatDecimal(despesasMes, 1, 'POINT', 2, 'COMMA')}|"></div>
                 <div class="dash-card-sublabel">
-                    <span th:if="${entradasMes > 0}" th:text="${#numbers.formatDecimal(entradasMes.subtract(despesasMes).subtract(investMes), 0, 'COMMA', 2, 'POINT')} + ' disponível'"
+                    <span th:if="${entradasMes > 0}" th:text="${#numbers.formatDecimal(entradasMes.subtract(despesasMes).subtract(investMes), 1, 'POINT', 2, 'COMMA')} + ' disponível'"
                           th:classappend="${entradasMes.subtract(despesasMes).subtract(investMes) >= 0} ? 'text-success' : 'text-danger'"></span>
                 </div>
             </div>

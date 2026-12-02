@@ -1,0 +1,15 @@
+{
+  "appId": "br.yipe.finance",
+  "appName": "YIPE",
+  "webDir": "www",
+  "backgroundColor": "#0D1117",
+  "appendUserAgent": "YIPEApp",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*"]
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

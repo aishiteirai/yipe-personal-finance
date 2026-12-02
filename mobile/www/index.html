@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0D1117">
+    <title>YIPE</title>
+    <style>
+        :root {
+            --bg: #0D1117; --surface: #161B22; --border: #21262D;
+            --text: #E6EDF3; --muted: #8B949E; --accent: #58A6FF; --danger: #F85149;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        body { display: flex; align-items: center; justify-content: center;
+            padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+        .card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 28px 22px; }
+        .brand { text-align: center; margin-bottom: 20px; }
+        .brand svg { width: 44px; height: 44px; }
+        .brand h1 { margin: 8px 0 2px; font-size: 1.5rem; }
+        .brand p { margin: 0; color: var(--muted); font-size: .9rem; }
+        label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+        input { width: 100%; padding: 12px; font-size: 1rem; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); }
+        input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+        button { width: 100%; padding: 12px; font-size: 1rem; font-weight: 600; border-radius: 8px; border: 0;
+            margin-top: 14px; background: var(--accent); color: #0D1117; }
+        button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        button:disabled { opacity: .6; }
+        .hint { color: var(--muted); font-size: .8rem; line-height: 1.45; margin-top: 16px; }
+        .hint code { color: var(--text); }
+        .error { color: var(--danger); font-size: .9rem; margin-top: 12px; min-height: 1.2em; }
+        .status { text-align: center; color: var(--muted); }
+        .spinner { width: 28px; height: 28px; margin: 0 auto 12px; border: 3px solid var(--border);
+            border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<main class="card">
+    <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#58A6FF" d="M13.9 0 2.9 13.9h7.9L9.1 24 21.1 9.1h-8.2L15.8 0z"/></svg>
+        <h1>YIPE</h1>
+        <p>Controle Financeiro</p>
+    </div>
+
+    <!-- Conectando -->
+    <section id="connecting" class="status" hidden>
+        <div class="spinner"></div>
+        <div>Conectando a <span id="connecting-url"></span>…</div>
+    </section>
+
+    <!-- Configuração / erro -->
+    <form id="setup" hidden>
+        <label for="url">Endereço do servidor YIPE</label>
+        <input id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"
+               placeholder="https://meu-pc.tailnet.ts.net" required>
+        <div id="error" class="error" role="alert"></div>
+        <button id="connect" type="submit">Conectar</button>
+        <button id="retry" type="button" class="secondary" hidden>Tentar de novo</button>
+        <p class="hint">
+            Use o endereço do PC onde o YIPE está rodando. Com o Tailscale:
+            <code>https://NOME-DO-PC.SEU-TAILNET.ts.net</code> (após <code>tailscale serve --bg 8080</code>)
+            ou <code>http://100.x.y.z:8080</code>.
+            O celular precisa estar com o Tailscale ligado.
+        </p>
+    </form>
+</main>
+
+<script>
+    const KEY = 'yipe.serverUrl';
+    const $ = (id) => document.getElementById(id);
+
+    function normalize(raw) {
+        let url = (raw || '').trim().replace(/\/+$/, '');
+        if (!url) return '';
+        if (!/^https?:\/\//i.test(url)) {
+            // IP ou host com porta explícita costuma ser HTTP puro; nomes (ex.: *.ts.net) usam HTTPS.
+            const isIpOrPort = /^(\d{1,3}\.){3}\d{1,3}(:\d+)?$/.test(url) || /:\d+$/.test(url);
+            url = (isIpOrPort ? 'http://' : 'https://') + url;
+        }
+        return url;
+    }
+
+    function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+    function save(url) { try { localStorage.setItem(KEY, url); } catch (e) { /* ignora */ } }
+
+    async function reachable(url) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+            // no-cors: só queremos saber se o servidor responde.
+            await fetch(url + '/login', { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+            return true;
+        } catch (e) {
+            return false;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function showSetup(url, error) {
+        $('connecting').hidden = true;
+        $('setup').hidden = false;
+        $('url').value = url || '';
+        $('error').textContent = error || '';
+        $('retry').hidden = !error || !url;
+        $('connect').disabled = false;
+    }
+
+    async function connect(url) {
+        $('setup').hidden = true;
+        $('connecting').hidden = false;
+        $('connecting-url').textContent = url.replace(/^https?:\/\//, '');
+        if (await reachable(url)) {
+            save(url);
+            window.location.replace(url + '/dashboard');
+        } else {
+            showSetup(url, 'Não foi possível conectar. O PC está ligado com o YIPE rodando, e o Tailscale está ativo no celular?');
+        }
+    }
+
+    $('setup').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = normalize($('url').value);
+        if (url) connect(url);
+    });
+    $('retry').addEventListener('click', () => connect(normalize($('url').value)));
+
+    const params = new URLSearchParams(window.location.search);
+    const saved = load();
+    if (saved && !params.has('trocar')) {
+        connect(saved);
+    } else {
+        showSetup(saved);
+    }
+</script>
+</body>
+</html>
