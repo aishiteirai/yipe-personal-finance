@@ -27,3 +27,7 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Navegador dos testes de ponta a ponta
+        run: npx playwright install --with-deps chromium
+      - name: Testes de ponta a ponta (Playwright)
+        run: npm run e2e

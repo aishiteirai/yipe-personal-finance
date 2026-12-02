@@ -46,7 +46,9 @@ public class SecurityConfig {
                 .requestMatchers(mvc.pattern("/login"), mvc.pattern("/css/**"),
                         mvc.pattern("/js/**"), mvc.pattern("/icons/**"),
                         mvc.pattern("/manifest.webmanifest"), mvc.pattern("/favicon.ico"),
-                        mvc.pattern("/h2-console/**")).permitAll()
+                        mvc.pattern("/h2-console/**"),
+                        // Frontend novo: arquivos estáticos públicos; os dados vêm da API, que exige token.
+                        mvc.pattern("/app"), mvc.pattern("/app/**")).permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

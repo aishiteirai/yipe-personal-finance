@@ -7,12 +7,31 @@ import Extrato from './pages/Extrato';
 import Lancar from './pages/Lancar';
 import Faturas from './pages/Faturas';
 import Mais from './pages/Mais';
+import Login from './pages/Login';
+import { AuthProvider, useAuth } from './auth/AuthProvider';
 
-/** Navegação principal: abas no rodapé, pensadas para o polegar. */
+/** O build é servido em /app (ver vite.config.ts e SpaController no backend). */
+const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 export default function App() {
   return (
     <IonApp>
-      <IonReactRouter>
+      <AuthProvider>
+        <AuthGate />
+      </AuthProvider>
+    </IonApp>
+  );
+}
+
+function AuthGate() {
+  const { loggedIn } = useAuth();
+  return loggedIn ? <Tabs /> : <Login />;
+}
+
+/** Navegação principal: abas no rodapé, pensadas para o polegar. */
+function Tabs() {
+  return (
+    <IonReactRouter basename={BASENAME}>
         <IonTabs>
           <IonRouterOutlet>
             <Routes>
@@ -47,7 +66,6 @@ export default function App() {
             </IonTabButton>
           </IonTabBar>
         </IonTabs>
-      </IonReactRouter>
-    </IonApp>
+    </IonReactRouter>
   );
 }

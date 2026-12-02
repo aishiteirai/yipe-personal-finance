@@ -502,4 +502,16 @@ class ApiIntegrationTest {
                         + " (especificação atual gravada em backend/target/openapi-actual.json)")
                 .isEqualTo(expected);
     }
+
+    @Test
+    @DisplayName("frontend novo: rotas do app em /app devolvem o index.html, sem exigir login de sessão")
+    void spaRoutesForwardToIndex() throws Exception {
+        mvc.perform(get("/app/extrato"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/app/index.html"));
+        mvc.perform(get("/app"))
+                .andExpect(forwardedUrl("/app/index.html"));
+        // Arquivos (com ponto) não são capturados pela rota do app
+        mvc.perform(get("/app/assets/nao-existe.js")).andExpect(status().isNotFound());
+    }
 }
