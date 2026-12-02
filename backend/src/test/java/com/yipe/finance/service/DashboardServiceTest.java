@@ -246,4 +246,20 @@ class DashboardServiceTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getValor()).isEqualByComparingTo("100");
     }
+
+    @Test
+    @DisplayName("lançamento sem categoria não derruba o gráfico por categoria (antes: NullPointerException)")
+    void expensesByCategory_withNullCategory() {
+        Transaction semCategoria = new Transaction();
+        semCategoria.setTipo(TransactionType.CREDIT);
+        semCategoria.setValor(BigDecimal.TEN);
+        semCategoria.setConta("Cartão");
+        semCategoria.setData(java.time.LocalDate.of(2026, 3, 1));
+
+        Map<String, BigDecimal> result = service.getExpensesByCategory(List.of(semCategoria));
+        assertThat(result).containsEntry(DashboardService.NO_CATEGORY, BigDecimal.TEN);
+
+        List<Map<String, Object>> sankey = service.getSankeyData(List.of(semCategoria));
+        assertThat(sankey.get(0).get("target")).isEqualTo(DashboardService.NO_CATEGORY);
+    }
 }

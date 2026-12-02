@@ -5,7 +5,7 @@ BACKEND_JAR := backend/target/yipe-finance-0.0.1-SNAPSHOT.jar
 
 .PHONY: help run dev build test \
         backend-build backend-test backend-run backend-dev \
-        frontend-install frontend-dev frontend-test frontend-build \
+        frontend-install frontend-dev frontend-test frontend-build api-types \
         mobile-sync
 
 help:
@@ -21,6 +21,7 @@ help:
 	@echo "  make frontend-dev     Frontend em http://localhost:5173 (usa o backend em :8080)"
 	@echo "  make frontend-test    Typecheck + testes do frontend"
 	@echo "  make frontend-build   Build de produção em frontend/dist"
+	@echo "  make api-types        Regenera os tipos TypeScript da API (frontend/src/api/schema.d.ts)"
 	@echo "  make mobile-sync      Sincroniza o projeto Android (Capacitor)"
 	@echo ""
 	@echo "  make test             Testes de todas as partes"
@@ -54,6 +55,11 @@ frontend-test:
 
 frontend-build:
 	npm --prefix frontend run build
+
+# Rode depois de mudar a API: atualiza openapi.json e schema.d.ts (ambos versionados).
+api-types: backend-build
+	./scripts/export-openapi.sh
+	npm --prefix frontend run api:types
 
 # ---------- App Android (Capacitor) ----------
 

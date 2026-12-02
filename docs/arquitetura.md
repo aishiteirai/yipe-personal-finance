@@ -87,11 +87,35 @@ Estrutura: `src/pages` (uma por tela), `src/components`, `src/api` (cliente HTTP
 - **Erros no formato Problem Details (RFC 9457)**, já suportado pelo Spring: `{ "status", "title", "detail" }`.
 - **Versão no caminho** (`/api/v1`): o app instalado no celular pode ficar uma versão atrás do servidor.
 
+### Rotas (detalhes e exemplos em `/swagger-ui.html`, depois do login nas telas)
+
+| Área | Rotas |
+|---|---|
+| Autenticação | `POST /auth/login` → `{token}` · `POST /auth/logout` · `GET /auth/me` |
+| Lançamentos | `GET /transactions?year&month&from&to&type&category&account&q&page&size` · `POST /transactions` (com `recurrence` para parcelas/repetição) · `GET/PUT/DELETE /transactions/{id}` · `POST /transactions/bulk-update` |
+| Dashboard | `GET /dashboard?year&month` (saldo, hoje, totais do mês, por dia, por categoria, fluxos, ano) |
+| Faturas | `GET /cards/{card}/invoices` · `GET /cards/{card}/invoices/{yyyy-MM}` · `POST /cards/{card}/invoices/{yyyy-MM}/payments` |
+| Orçamento | `GET /budget?year&month&baseIncome&needsPercent&wantsPercent&investPercent&needsCategories&wantsCategories` |
+| Cadastros | `GET/POST /accounts`, `PUT/DELETE /accounts/{name}` (idem `/cards`, `/categories`) · `/salaries` CRUD por id · `GET /meta` |
+| Importação | `POST /imports` (multipart: `file`, `account`) → prévia · `GET /imports/{id}` · `POST /imports/{id}/confirm` · `GET /export` (backup CSV) |
+
+### Contrato com o frontend
+
+- A especificação fica versionada em `frontend/src/api/openapi.json` e os tipos TypeScript em
+  `frontend/src/api/schema.d.ts` (gerados por **openapi-typescript**).
+- Mudou a API? Rode **`make api-types`**. Um teste do backend (`ApiIntegrationTest.committedSpecIsUpToDate`)
+  falha se o arquivo versionado estiver diferente da API real.
+- Nas respostas todo campo é obrigatório; campos que podem ser nulos usam `@Schema(nullable = true)` e viram
+  `T | null` no TypeScript. Dinheiro sai sempre com 2 casas (`"0.00"`).
+- Configuração do springdoc em `backend/src/main/resources/springdoc.properties` (OpenAPI 3.0).
+- **springdoc 2.8.8**: a 2.8.9+ exige Spring Boot 3.5. Atualize os dois juntos.
+
 ### Autenticação
 
 - `POST /api/v1/auth/login` com usuário/senha devolve um **token opaco** aleatório (256 bits).
-- O backend guarda só o **hash** do token (tabela nova `api_tokens`: dispositivo, criado em, último uso).
-  Revogar = apagar a linha; trocar a senha revoga todos.
+- O backend guarda só o **hash SHA-256** do token (tabela `api_tokens`, migration V6: dispositivo, criado em,
+  último uso). Revogar = apagar a linha. Cada token guarda também um BCrypt das credenciais: se `YIPE_USER`
+  ou `YIPE_PASSWORD` mudarem, os tokens antigos são apagados na inicialização.
 - O frontend envia `Authorization: Bearer <token>`. No app, o token fica no `@capacitor/preferences`;
   no navegador, no `localStorage`.
 - **CORS** liberado só para a origem do app (`https://localhost`) e para o Vite em dev (`http://localhost:5173`).
@@ -106,7 +130,7 @@ O app continua utilizável o tempo todo; cada etapa é um PR.
 | # | Etapa | Estado |
 |---|---|---|
 | 1 | Monorepo `backend/ frontend/ mobile/ docs/`, Makefile, CI por parte, esqueleto do frontend com a navegação final | ✅ |
-| 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ⏳ |
+| 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ✅ |
 | 3 | Telas novas, uma por vez: Lançar (folha rápida), Início, Extrato, Faturas, Importar, Orçamento, Configurações | ⏳ |
 | 4 | App empacota o frontend; tela de conexão vira parte do frontend; recursos nativos | ⏳ |
 | 5 | Remover Thymeleaf/HTMX/Bootstrap do backend; backend serve `frontend/dist` | ⏳ |

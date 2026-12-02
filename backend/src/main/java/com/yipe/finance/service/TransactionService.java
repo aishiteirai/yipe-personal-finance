@@ -25,19 +25,20 @@ public class TransactionService {
         this.mapper = mapper;
     }
 
+    /** Cria o lançamento (ou as N parcelas/repetições) e devolve o que foi salvo. */
     @Transactional
-    public void create(TransactionDTO dto) {
+    public List<Transaction> create(TransactionDTO dto) {
         if (dto.isRecorrente() && dto.getQtdMeses() > 1) {
-            createRecurring(dto);
-        } else {
-            Transaction t = mapper.toEntity(dto);
-            t.setParcela("Única");
-            t.setValor(dto.getValor());
-            repository.save(t);
+            return createRecurring(dto);
         }
+        Transaction t = mapper.toEntity(dto);
+        t.setParcela("Única");
+        t.setValor(dto.getValor());
+        repository.save(t);
+        return List.of(t);
     }
 
-    private void createRecurring(TransactionDTO dto) {
+    private List<Transaction> createRecurring(TransactionDTO dto) {
         int months = dto.getQtdMeses();
         BigDecimal installmentValue = dto.getValor();
         boolean isParcelado = "parcelado".equals(dto.getTipoRecorrencia());
@@ -61,6 +62,7 @@ public class TransactionService {
             transactions.add(t);
         }
         repository.saveAll(transactions);
+        return transactions;
     }
 
     public List<Transaction> findFiltered(Integer year, Integer month, Integer day,

@@ -11,7 +11,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+public interface TransactionRepository extends JpaRepository<Transaction, Long>,
+        org.springframework.data.jpa.repository.JpaSpecificationExecutor<Transaction> {
 
     List<Transaction> findByDataBetweenOrderByDataDesc(LocalDate start, LocalDate end);
 

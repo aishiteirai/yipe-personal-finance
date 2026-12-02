@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.view.json.MappingJackson2JsonView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
@@ -33,6 +34,19 @@ public class GlobalExceptionHandler {
     }
 
     private ModelAndView errorView(int status, String message, HttpServletRequest request) {
+        if (request.getRequestURI().startsWith("/api/")) {
+            // Rotas inexistentes da API não passam pelo ApiExceptionHandler (não há controller): responde JSON.
+            MappingJackson2JsonView json = new MappingJackson2JsonView();
+            json.setContentType("application/problem+json");
+            json.setExtractValueFromSingleKeyModel(true);
+            ModelAndView mv = new ModelAndView(json, "problem", java.util.Map.of(
+                    "type", "about:blank",
+                    "title", HttpStatus.valueOf(status).getReasonPhrase(),
+                    "status", status,
+                    "detail", message));
+            mv.setStatus(HttpStatus.valueOf(status));
+            return mv;
+        }
         ModelAndView mv = new ModelAndView("error");
         mv.setStatus(HttpStatus.valueOf(status));
         mv.addObject("status", status);
