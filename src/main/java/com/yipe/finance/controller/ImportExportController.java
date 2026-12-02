@@ -102,7 +102,11 @@ public class ImportExportController {
         model.addAttribute("activePage", "import-export");
         model.addAttribute("totalTransactions", transactionRepository.count());
         model.addAttribute("hasPreview", false);
-        model.addAttribute("success", result.imported() + " transações importadas com sucesso!");
+        String msg = result.imported() + " transações importadas com sucesso!";
+        if (result.skipped() > 0) {
+            msg += " " + result.skipped() + " já existiam e foram ignoradas.";
+        }
+        model.addAttribute("success", msg);
         if (result.errors() > 0) {
             model.addAttribute("error", result.errors() + " linhas com erro foram ignoradas.");
         }

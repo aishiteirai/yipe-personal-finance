@@ -112,7 +112,8 @@ class DashboardServiceTest {
     void computeSaldoGeral_shouldReturnBalance() {
         when(repository.sumByTipoIn(List.of(TransactionType.INCOME, TransactionType.ADJUSTMENT_INCOME)))
                 .thenReturn(BigDecimal.valueOf(10000));
-        when(repository.sumByTipoIn(List.of(TransactionType.DEBIT, TransactionType.VR, TransactionType.ADJUSTMENT_EXPENSE)))
+        when(repository.sumByTipoIn(List.of(TransactionType.DEBIT, TransactionType.VR,
+                TransactionType.ADJUSTMENT_EXPENSE, TransactionType.INVOICE_PAYMENT)))
                 .thenReturn(BigDecimal.valueOf(4000));
         when(repository.sumByTipoIn(List.of(TransactionType.INVESTMENT, TransactionType.RESERVE)))
                 .thenReturn(BigDecimal.valueOf(1000));
@@ -127,7 +128,8 @@ class DashboardServiceTest {
     void computeSaldoGeral_shouldReturnZero_whenNoTransactions() {
         when(repository.sumByTipoIn(List.of(TransactionType.INCOME, TransactionType.ADJUSTMENT_INCOME)))
                 .thenReturn(BigDecimal.ZERO);
-        when(repository.sumByTipoIn(List.of(TransactionType.DEBIT, TransactionType.VR, TransactionType.ADJUSTMENT_EXPENSE)))
+        when(repository.sumByTipoIn(List.of(TransactionType.DEBIT, TransactionType.VR,
+                TransactionType.ADJUSTMENT_EXPENSE, TransactionType.INVOICE_PAYMENT)))
                 .thenReturn(BigDecimal.ZERO);
         when(repository.sumByTipoIn(List.of(TransactionType.INVESTMENT, TransactionType.RESERVE)))
                 .thenReturn(BigDecimal.ZERO);

@@ -3,6 +3,7 @@ package com.yipe.finance.repository;
 import com.yipe.finance.entity.Transaction;
 import com.yipe.finance.entity.TransactionType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -70,4 +71,18 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("descricao") String descricao,
             @Param("conta") String conta,
             @Param("valor") BigDecimal valor);
+
+    List<Transaction> findByTipoAndDescricao(TransactionType tipo, String descricao);
+
+    long countByConta(String conta);
+
+    long countByCategoria(String categoria);
+
+    @Modifying
+    @Query("UPDATE Transaction t SET t.conta = :novo WHERE t.conta = :antigo")
+    int renameConta(@Param("antigo") String antigo, @Param("novo") String novo);
+
+    @Modifying
+    @Query("UPDATE Transaction t SET t.categoria = :novo WHERE t.categoria = :antigo")
+    int renameCategoria(@Param("antigo") String antigo, @Param("novo") String novo);
 }

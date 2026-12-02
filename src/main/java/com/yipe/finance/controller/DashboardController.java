@@ -39,7 +39,6 @@ public class DashboardController {
         var hojeTransacoes = dashboardService.getTodayTransactions();
         model.addAttribute("gastoCredHoje", dashboardService.computeGastoCreditoHoje(hojeTransacoes));
         model.addAttribute("gastoDebHoje", dashboardService.computeGastoDebitoHoje(hojeTransacoes));
-        model.addAttribute("saldoHoje", saldoGeral);
 
         // --- Monthly data ---
         int anoAtual = LocalDate.now().getYear();

@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 
 @Service
@@ -39,11 +41,17 @@ public class ImportExportService {
         return rows.stream().limit(10).toList();
     }
 
+    /**
+     * Importa as linhas, pulando as que já existem no banco.
+     *
+     * <p>Duplicata = mesma data, descrição, valor, tipo e conta. Compras idênticas legítimas (dois cafés no mesmo
+     * dia) continuam funcionando: para cada chave só é importada a quantidade que o arquivo traz <i>a mais</i>
+     * do que o banco já tem. Reimportar o mesmo arquivo, portanto, não duplica nada.
+     */
     @Transactional
     public ImportResult confirmImport(List<String[]> rows) {
-        int imported = 0;
         int errors = 0;
-        List<Transaction> batch = new ArrayList<>();
+        List<Transaction> parsed = new ArrayList<>();
 
         for (String[] cols : rows) {
             try {
@@ -55,10 +63,33 @@ public class ImportExportService {
                 t.setCategoria(cols.length > 4 && !cols[4].isBlank() ? cols[4] : null);
                 t.setConta(cols[5]);
                 t.setParcela(cols.length > 6 && !cols[6].isBlank() ? cols[6] : "Única");
-                batch.add(t);
-                imported++;
+                parsed.add(t);
             } catch (Exception e) {
                 errors++;
+            }
+        }
+
+        if (parsed.isEmpty()) {
+            return new ImportResult(0, errors, 0);
+        }
+
+        LocalDate min = parsed.stream().map(Transaction::getData).min(LocalDate::compareTo).orElseThrow();
+        LocalDate max = parsed.stream().map(Transaction::getData).max(LocalDate::compareTo).orElseThrow();
+        Map<String, Integer> alreadyInDb = new HashMap<>();
+        for (Transaction existing : repository.findByDataBetweenOrderByDataDesc(min, max)) {
+            alreadyInDb.merge(dedupKey(existing), 1, Integer::sum);
+        }
+
+        List<Transaction> batch = new ArrayList<>();
+        int skipped = 0;
+        for (Transaction t : parsed) {
+            String key = dedupKey(t);
+            int remainingInDb = alreadyInDb.getOrDefault(key, 0);
+            if (remainingInDb > 0) {
+                alreadyInDb.put(key, remainingInDb - 1);
+                skipped++;
+            } else {
+                batch.add(t);
             }
         }
 
@@ -66,7 +97,16 @@ public class ImportExportService {
             repository.saveAll(batch);
         }
 
-        return new ImportResult(imported, errors);
+        return new ImportResult(batch.size(), errors, skipped);
+    }
+
+    static String dedupKey(Transaction t) {
+        return t.getData() + "|" + normalize(t.getDescricao()) + "|" + t.getValor().stripTrailingZeros().toPlainString()
+                + "|" + t.getTipo() + "|" + normalize(t.getConta());
+    }
+
+    private static String normalize(String s) {
+        return s == null ? "" : s.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     public List<String[]> parseRows(java.io.BufferedReader reader) throws Exception {
@@ -116,5 +156,9 @@ public class ImportExportService {
         return cols.toArray(new String[0]);
     }
 
-    public record ImportResult(int imported, int errors) {}
+    public record ImportResult(int imported, int errors, int skipped) {
+        public ImportResult(int imported, int errors) {
+            this(imported, errors, 0);
+        }
+    }
 }
