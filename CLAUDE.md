@@ -17,6 +17,7 @@ Architecture, tech choices and migration stages: `docs/arquitetura.md` (read it 
 - `make backend-test` / `mvn -q -f backend/pom.xml test`
 - `make frontend-dev` (Vite :5173, proxies /api → :8080) / `make frontend-test` (typecheck + vitest) / `make frontend-build`
 - `make mobile-sync`
+- `make api-types` — regenerate `frontend/src/api/openapi.json` + `schema.d.ts` from the running API
 - Frontend deps: `npm ci` works on npm 10; to add packages use npm 11 (`npx npm@11 install ...`) — npm 10 crashes on Vite 8 optional peers
 
 ## Agents
@@ -29,6 +30,6 @@ Architecture, tech choices and migration stages: `docs/arquitetura.md` (read it 
 - Flyway: never modify existing migrations, create V{next}. Sample data lives in `db/dev-seed` (dev profile only)
 - Bank statement import (OFX/CSV: Itaú, Nubank, Mercado Pago): `importer/` parses, `StatementImportService` classifies/dedups (`id_externo`, V5), `CategorySuggester` learns from history. See `docs/importacao.md`
 - Remember-me uses persistent tokens (`persistent_logins`, V4) so the mobile app stays logged in across restarts
-- API conventions (`/api/v1`): English camelCase JSON, money as decimal strings, ISO dates, RFC 9457 errors
+- API (`/api/v1`, package `api/`): English camelCase JSON, money via `@Money` (string, 2 decimals), ISO dates, RFC 9457 errors (`ApiExceptionHandler`), nullable response fields need `@Schema(nullable = true)`. Bearer token auth (`security/`, `ApiSecurityConfig`, table `api_tokens` V6). After changing the API run `make api-types` (a test fails if `frontend/src/api/openapi.json` is stale)
 - Legacy Thymeleaf only: HTMX fragments return `String` (template path); forms need `th:action` for CSRF
 - Entity fields: Portuguese (`nome`, `data`, `valor`); DTO fields: English

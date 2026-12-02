@@ -13,6 +13,9 @@ import java.util.stream.Collectors;
 @Service
 public class DashboardService {
 
+    /** Rótulo usado nos gráficos para lançamentos sem categoria (ex.: importados sem sugestão). */
+    public static final String NO_CATEGORY = "Sem categoria";
+
     private final TransactionRepository repository;
 
     public DashboardService(TransactionRepository repository) {
@@ -78,7 +81,7 @@ public class DashboardService {
                         || t.getTipo() == TransactionType.CREDIT
                         || t.getTipo() == TransactionType.VR)
                 .collect(Collectors.groupingBy(
-                        Transaction::getCategoria,
+                        t -> t.getCategoria() != null ? t.getCategoria() : NO_CATEGORY,
                         LinkedHashMap::new,
                         Collectors.mapping(Transaction::getValor,
                                 Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
@@ -92,7 +95,7 @@ public class DashboardService {
                     || t.getTipo() == TransactionType.CREDIT
                     || t.getTipo() == TransactionType.VR) {
                 flow.computeIfAbsent(t.getConta(), k -> new HashMap<>())
-                        .merge(t.getCategoria(), t.getValor(), BigDecimal::add);
+                        .merge(t.getCategoria() != null ? t.getCategoria() : NO_CATEGORY, t.getValor(), BigDecimal::add);
             }
         }
 

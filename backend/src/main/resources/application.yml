@@ -60,6 +60,13 @@ yipe:
     username: ${YIPE_USER:admin}
     password: ${YIPE_PASSWORD:admin}
     remember-me-days: 90
+  api:
+    # Origens que podem chamar /api/v1 pelo navegador: o app Android (Capacitor serve em https://localhost)
+    # e o Vite em desenvolvimento. Separe por vírgula.
+    cors-origins: ${YIPE_CORS_ORIGINS:https://localhost,http://localhost,capacitor://localhost,http://localhost:5173}
+
+  swagger-ui:
+    path: /swagger-ui.html
 
 ---
 spring:
