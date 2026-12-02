@@ -7,10 +7,12 @@ on:
     branches: [master]
     paths:
       - "mobile/**"
+      - "frontend/**"
       - ".github/workflows/android-apk.yml"
   pull_request:
     paths:
       - "mobile/**"
+      - "frontend/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -36,13 +38,21 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: mobile/package-lock.json
+          cache-dependency-path: |
+            mobile/package-lock.json
+            frontend/package-lock.json
 
-      - name: Instalar dependências
+      - name: Build do frontend (vai dentro do APK)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Instalar dependências do app
         run: npm ci
 
-      - name: Sincronizar Capacitor
-        run: npx cap sync android
+      - name: Copiar frontend e sincronizar Capacitor
+        run: npm run sync
 
       - name: Preparar chave de assinatura
         if: env.HAS_KEYSTORE == 'true'

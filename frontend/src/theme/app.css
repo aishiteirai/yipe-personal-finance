@@ -164,3 +164,5 @@ ion-item-divider { --background: var(--yipe-bg); --color: var(--yipe-text-second
 .balance { display: block; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .group-segment { width: 156px; min-height: 32px; }
 .group-segment ion-segment-button { min-width: 0; --padding-start: 4px; --padding-end: 4px; font-size: 0.75rem; }
+
+.link-button { background: none; border: 0; padding: 0; color: var(--yipe-accent); font: inherit; cursor: pointer; }

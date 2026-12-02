@@ -8,6 +8,7 @@ import Lancar from './pages/Lancar';
 import Faturas from './pages/Faturas';
 import Mais from './pages/Mais';
 import Login from './pages/Login';
+import Servidor from './pages/Servidor';
 import Importar from './pages/Importar';
 import Orcamento from './pages/Orcamento';
 import Configuracoes from './pages/Configuracoes';
@@ -27,7 +28,8 @@ export default function App() {
 }
 
 function AuthGate() {
-  const { loggedIn } = useAuth();
+  const { loggedIn, needsServer } = useAuth();
+  if (needsServer) return <Servidor />;
   return loggedIn ? <Tabs /> : <Login />;
 }
 
