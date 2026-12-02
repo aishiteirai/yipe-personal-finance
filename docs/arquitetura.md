@@ -100,7 +100,7 @@ se houver Node). As telas antigas continuam em `/dashboard` e as duas convivem a
 | Lançamentos | `GET /transactions?year&month&from&to&type&category&account&q&page&size` · `POST /transactions` (com `recurrence` para parcelas/repetição) · `GET/PUT/DELETE /transactions/{id}` · `POST /transactions/bulk-update` |
 | Dashboard | `GET /dashboard?year&month` (saldo, hoje, totais do mês, por dia, por categoria, fluxos, ano) |
 | Faturas | `GET /cards/{card}/invoices` · `GET /cards/{card}/invoices/{yyyy-MM}` · `POST /cards/{card}/invoices/{yyyy-MM}/payments` |
-| Orçamento | `GET /budget?year&month&baseIncome&needsPercent&wantsPercent&investPercent&needsCategories&wantsCategories` |
+| Orçamento | `GET /budget?year&month` (usa a configuração salva; parâmetros opcionais a substituem na consulta) · `GET/PUT /budget/settings` (tabela `orcamento_config`, V7) |
 | Cadastros | `GET/POST /accounts`, `PUT/DELETE /accounts/{name}` (idem `/cards`, `/categories`) · `/salaries` CRUD por id · `GET /meta` |
 | Importação | `POST /imports` (multipart: `file`, `account`) → prévia · `GET /imports/{id}` · `POST /imports/{id}/confirm` · `GET /export` (backup CSV) |
 
@@ -136,7 +136,7 @@ O app continua utilizável o tempo todo; cada etapa é um PR.
 |---|---|---|
 | 1 | Monorepo `backend/ frontend/ mobile/ docs/`, Makefile, CI por parte, esqueleto do frontend com a navegação final | ✅ |
 | 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ✅ |
-| 3 | Telas novas, uma por vez. **Feitas:** Login, Lançar, Início, Extrato, Mais. **Faltam:** Faturas, Importar, Orçamento, Configurações | 🚧 |
+| 3 | Telas novas: Login, Lançar, Início, Extrato, Faturas, Importar, Orçamento, Configurações, Mais (com backup CSV) | ✅ |
 | 4 | App empacota o frontend; tela de conexão vira parte do frontend; recursos nativos | ⏳ |
 | 5 | Remover Thymeleaf/HTMX/Bootstrap do backend; backend serve `frontend/dist` | ⏳ |
 

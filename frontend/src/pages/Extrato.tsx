@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonInfiniteScroll, IonInfiniteScrollContent, IonItemDivider,
   IonItemGroup, IonItemOption, IonItemOptions, IonItemSliding, IonLabel, IonList, IonModal, IonPage, IonRefresher,
-  IonRefresherContent, IonSearchbar, IonTitle, IonToolbar, useIonAlert, useIonToast, type RefresherEventDetail,
+  IonRefresherContent, IonSearchbar, IonTitle, IonToolbar, useIonAlert, type RefresherEventDetail,
 } from '@ionic/react';
-import { checkmarkCircle } from 'ionicons/icons';
 import { useDeleteTransaction, useTransactions } from '../api/hooks';
 import { MonthPicker } from '../components/MonthPicker';
 import { EmptyState, ErrorState, LoadingList } from '../components/States';
@@ -13,6 +13,7 @@ import { TransactionItem } from '../components/TransactionItem';
 import { currentYearMonth, dayLabel, type YearMonth } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { groupByDay, type Transaction } from '../lib/transactions';
+import { useNotify } from '../lib/useNotify';
 
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -24,20 +25,26 @@ function useDebounced<T>(value: T, ms: number): T {
 }
 
 /** Extrato agrupado por dia. Com busca, procura em todos os meses. */
+/** "?mes=2026-03" abre o extrato naquele mês (usado depois de importar um extrato antigo). */
+function monthFromUrl(search: string): YearMonth | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(new URLSearchParams(search).get('mes') ?? '');
+  return m ? { year: Number(m[1]), month: Number(m[2]) } : null;
+}
+
 export default function Extrato() {
-  const [ym, setYm] = useState<YearMonth>(currentYearMonth);
+  const location = useLocation();
+  const [ym, setYm] = useState<YearMonth>(() => monthFromUrl(location.search) ?? currentYearMonth());
+  useEffect(() => {
+    const fromUrl = monthFromUrl(location.search);
+    if (fromUrl) setYm(fromUrl);
+  }, [location.search]);
   const [search, setSearch] = useState('');
   const q = useDebounced(search.trim(), 300);
   const query = useTransactions(q ? { q } : { year: ym.year, month: ym.month });
   const remove = useDeleteTransaction();
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [alert] = useIonAlert();
-  const [presentToast, dismissToast] = useIonToast();
-  // Um aviso por vez: sem isso, um aviso disparado logo após outro (editar e já excluir) se perdia.
-  const toast = async (opts: Parameters<typeof presentToast>[0]) => {
-    await dismissToast().catch(() => undefined);
-    await presentToast(opts);
-  };
+  const notify = useNotify();
 
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
   const groups = groupByDay(items);
@@ -59,7 +66,7 @@ export default function Extrato() {
           handler: async () => {
             await remove.mutateAsync(t.id);
             setEditing(null);
-            toast({ message: 'Lançamento excluído', duration: 1500, position: 'top' });
+            notify('Lançamento excluído', 'info');
           },
         },
       ],
@@ -150,7 +157,7 @@ export default function Extrato() {
                   initial={editing}
                   onSaved={(message) => {
                     setEditing(null);
-                    toast({ message, duration: 1500, position: 'top', icon: checkmarkCircle, color: 'success' });
+                    notify(message);
                   }}
                 />
                 <div className="ion-padding-horizontal">

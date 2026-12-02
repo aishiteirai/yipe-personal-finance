@@ -1,10 +1,10 @@
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, useIonToast } from '@ionic/react';
-import { checkmarkCircle } from 'ionicons/icons';
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
+import { useNotify } from '../lib/useNotify';
 import { TransactionForm } from '../components/TransactionForm';
 
 /** Lançamento rápido: o formulário fica aberto e limpo depois de salvar, para lançar vários seguidos. */
 export default function Lancar() {
-  const [toast] = useIonToast();
+  const notify = useNotify();
   return (
     <IonPage>
       <IonHeader>
@@ -15,7 +15,7 @@ export default function Lancar() {
       <IonContent>
         <div className="page-narrow">
           <TransactionForm
-            onSaved={(message) => toast({ message, duration: 1800, position: 'top', icon: checkmarkCircle, color: 'success' })}
+            onSaved={(message) => notify(message)}
           />
         </div>
       </IonContent>

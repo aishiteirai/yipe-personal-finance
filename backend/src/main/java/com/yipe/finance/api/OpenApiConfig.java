@@ -22,7 +22,7 @@ public class OpenApiConfig {
 
     /** Corpos de requisição: a obrigatoriedade vem das validações (@NotNull, @NotBlank...). */
     private static final Set<String> REQUEST_SCHEMAS = Set.of("LoginRequest", "CreateTransaction",
-            "UpdateTransaction", "Recurrence", "BulkUpdate", "PaymentRequest", "ImportConfirm");
+            "UpdateTransaction", "Recurrence", "BulkUpdate", "PaymentRequest", "ImportConfirm", "BudgetSettingsDto");
 
     @Bean
     public OpenAPI yipeOpenApi() {

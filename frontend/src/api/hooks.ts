@@ -91,3 +91,133 @@ export function useDeleteTransaction() {
     onSuccess: invalidate,
   });
 }
+
+// ---------------- Faturas ----------------
+
+const enc = encodeURIComponent;
+
+export function useInvoicePeriods(card: string | undefined) {
+  return useQuery({
+    queryKey: ['invoices', card, 'periods'],
+    queryFn: () => api<Schemas['InvoicePeriods']>(`/cards/${enc(card!)}/invoices`),
+    enabled: !!card,
+  });
+}
+
+export function useInvoice(card: string | undefined, period: string | undefined) {
+  return useQuery({
+    queryKey: ['invoices', card, period],
+    queryFn: () => api<Schemas['InvoiceView']>(`/cards/${enc(card!)}/invoices/${period}`),
+    enabled: !!card && !!period,
+  });
+}
+
+export function usePayInvoice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ card, period, body }: { card: string; period: string; body: Schemas['PaymentRequest'] }) =>
+      api<Schemas['InvoiceView']>(`/cards/${enc(card)}/invoices/${period}/payments`, {
+        method: 'POST', body: JSON.stringify(body),
+      }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ['invoices'] }),
+      qc.invalidateQueries({ queryKey: ['dashboard'] }),
+      qc.invalidateQueries({ queryKey: ['transactions'] }),
+    ]),
+  });
+}
+
+// ---------------- Orçamento ----------------
+
+export function useBudget(ym: YearMonth) {
+  return useQuery({
+    queryKey: ['budget', ym.year, ym.month],
+    queryFn: () => api<Schemas['BudgetView']>(`/budget?year=${ym.year}&month=${ym.month}`),
+  });
+}
+
+export function useBudgetSettings() {
+  return useQuery({ queryKey: ['budget', 'settings'], queryFn: () => api<Schemas['BudgetSettingsDto']>('/budget/settings') });
+}
+
+export function useSaveBudgetSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas['BudgetSettingsDto']) =>
+      api<Schemas['BudgetSettingsDto']>('/budget/settings', { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['budget'] }),
+  });
+}
+
+// ---------------- Importação ----------------
+
+export function useImportPreview() {
+  return useMutation({
+    mutationFn: ({ file, account }: { file: File; account: string }) => {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('account', account);
+      return api<Schemas['ImportPreview']>('/imports', { method: 'POST', body: form });
+    },
+  });
+}
+
+export function useImportConfirm() {
+  const invalidate = useInvalidateTransactions();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: Schemas['ImportConfirm'] }) =>
+      api<Schemas['ImportResult']>(`/imports/${id}/confirm`, { method: 'POST', body: JSON.stringify(body) }),
+    onSuccess: invalidate,
+  });
+}
+
+// ---------------- Cadastros ----------------
+
+type RefKind = 'accounts' | 'cards' | 'categories';
+
+/** Criar (name ausente) ou editar/renomear (name = nome atual) uma conta, cartão ou categoria. */
+export function useSaveReference<T>(kind: RefKind) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ name, body }: { name?: string; body: T }) =>
+      api<T>(name ? `/${kind}/${enc(name)}` : `/${kind}`, {
+        method: name ? 'PUT' : 'POST', body: JSON.stringify(body),
+      }),
+    // Renomear atualiza lançamentos e orçamento no servidor: recarrega tudo que mostra nomes.
+    onSuccess: () => qc.invalidateQueries(),
+  });
+}
+
+export function useDeleteReference(kind: RefKind) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => api<void>(`/${kind}/${enc(name)}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [kind] }),
+  });
+}
+
+export function useSalaries() {
+  return useQuery({ queryKey: ['salaries'], queryFn: () => api<Schemas['SalaryDto'][]>('/salaries') });
+}
+
+export function useSaveSalary() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas['SalaryDto']) =>
+      api<Schemas['SalaryDto']>(body.id ? `/salaries/${body.id}` : '/salaries', {
+        method: body.id ? 'PUT' : 'POST', body: JSON.stringify(body),
+      }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ['salaries'] }),
+      qc.invalidateQueries({ queryKey: ['budget'] }),
+    ]),
+  });
+}
+
+export function useDeleteSalary() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/salaries/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['salaries'] }),
+  });
+}

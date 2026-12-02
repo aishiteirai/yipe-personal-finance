@@ -68,6 +68,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/budget/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Configuração salva do orçamento (padrão: 50/30/20) */
+        get: operations["getSettings"];
+        /** Salva a configuração do orçamento (porcentagens somando 100, categorias de cada grupo) */
+        put: operations["saveSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/{name}": {
         parameters: {
             query?: never;
@@ -377,7 +395,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Orçamento 50/30/20 do mês: teto e gasto de necessidades, desejos e investimentos */
+        /** Orçamento do mês: teto e gasto de necessidades, desejos e investimentos. Usa a configuração salva; os parâmetros opcionais a substituem só nesta consulta. */
         get: operations["budget"];
         put?: never;
         post?: never;
@@ -464,6 +482,21 @@ export interface components {
             closingDay: number;
             /** Format: int32 */
             dueDay: number;
+        };
+        BudgetSettingsDto: {
+            /** Format: int32 */
+            needsPercent: number;
+            /** Format: int32 */
+            wantsPercent: number;
+            /** Format: int32 */
+            investPercent: number;
+            /**
+             * Format: decimal
+             * @example 1234.56
+             */
+            baseIncome?: string;
+            needsCategories: string[];
+            wantsCategories: string[];
         };
         AccountDto: {
             name: string;
@@ -957,6 +990,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BudgetSettingsDto"];
+                };
+            };
+        };
+    };
+    saveSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetSettingsDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BudgetSettingsDto"];
+                };
             };
         };
     };

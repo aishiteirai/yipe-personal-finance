@@ -23,7 +23,7 @@ make test         # testes de todas as partes
 ```
 
 **Telas novas (mobile-first):** com o backend rodando, abra **`/app`** (ex.: `http://localhost:8080/app`, ou
-`https://SEU-PC.ts.net/app` no celular). Já tem Início, Lançar, Extrato; o resto abre a versão antiga em `/dashboard`.
+`https://SEU-PC.ts.net/app` no celular). Já tem todas as telas do dia a dia (Início, Lançar, Extrato, Faturas, Importar, Orçamento, Configurações); a versão antiga segue em `/dashboard`.
 O `make run` inclui as telas novas automaticamente se o Node estiver instalado.
 
 Desenvolvendo o frontend:

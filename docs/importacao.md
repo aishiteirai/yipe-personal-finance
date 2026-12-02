@@ -1,7 +1,8 @@
 # Importar extratos de banco
 
 Substitui o Open Finance: você baixa o extrato/fatura no app ou internet banking e envia ao YIPE em
-**Importar/Exportar → Importar extrato do banco**. Nada é salvo antes da tela de revisão.
+**Mais → Importar extrato do banco** (telas novas, `/app`) ou **Importar/Exportar** (versão antiga).
+Nada é salvo antes da tela de revisão.
 
 ## Formatos aceitos
 

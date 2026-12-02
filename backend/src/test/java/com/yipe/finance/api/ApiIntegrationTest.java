@@ -397,6 +397,53 @@ class ApiIntegrationTest {
         }
 
         @Test
+        @DisplayName("configuração do orçamento: padrão, salvar, usar no cálculo e validar")
+        void budgetSettings() throws Exception {
+            mvc.perform(auth(get("/api/v1/budget/settings")))
+                    .andExpect(jsonPath("$.needsPercent").value(50))
+                    .andExpect(jsonPath("$.needsCategories", hasItem("Alimentação")));
+
+            mvc.perform(auth(put("/api/v1/budget/settings")).contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"needsPercent":60,"wantsPercent":20,"investPercent":20,"baseIncome":"2000",
+                                     "needsCategories":["Alimentação","Categoria Fantasma"],"wantsCategories":["Lazer"]}"""))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.needsCategories", contains("Alimentação")))   // inexistente descartada
+                    .andExpect(jsonPath("$.baseIncome").value("2000.00"));
+
+            mvc.perform(auth(get("/api/v1/budget")))
+                    .andExpect(jsonPath("$.needs.percent").value(60))
+                    .andExpect(jsonPath("$.needs.ceiling").value("1200.00"))
+                    .andExpect(jsonPath("$.wantsCategories", contains("Lazer")));
+
+            mvc.perform(auth(put("/api/v1/budget/settings")).contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"needsPercent\":60,\"wantsPercent\":30,\"investPercent\":20,\"needsCategories\":[],\"wantsCategories\":[]}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.detail", containsString("somar 100")));
+
+            mvc.perform(auth(put("/api/v1/budget/settings")).contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"needsPercent\":50,\"wantsPercent\":30,\"investPercent\":20,\"needsCategories\":[\"Lazer\"],\"wantsCategories\":[\"Lazer\"]}"))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("renomear categoria atualiza a configuração do orçamento; excluir remove")
+        void budgetSettingsFollowCategoryChanges() throws Exception {
+            mvc.perform(auth(post("/api/v1/categories")).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Viagem\"}"))
+                    .andExpect(status().isCreated());
+            mvc.perform(auth(put("/api/v1/budget/settings")).contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"needsPercent\":50,\"wantsPercent\":30,\"investPercent\":20,\"needsCategories\":[\"Alimentação\"],\"wantsCategories\":[\"Viagem\"]}"))
+                    .andExpect(status().isOk());
+
+            mvc.perform(auth(put("/api/v1/categories/Viagem")).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Viagens\"}"))
+                    .andExpect(status().isOk());
+            mvc.perform(auth(get("/api/v1/budget/settings"))).andExpect(jsonPath("$.wantsCategories", contains("Viagens")));
+
+            mvc.perform(auth(delete("/api/v1/categories/Viagens"))).andExpect(status().isNoContent());
+            mvc.perform(auth(get("/api/v1/budget/settings"))).andExpect(jsonPath("$.wantsCategories", hasSize(0)));
+        }
+
+        @Test
         @DisplayName("orçamento 50/30/20 e validação das porcentagens")
         void budget() throws Exception {
             YearMonth now = YearMonth.from(LocalDate.now());

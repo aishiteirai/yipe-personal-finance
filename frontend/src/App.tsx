@@ -8,6 +8,9 @@ import Lancar from './pages/Lancar';
 import Faturas from './pages/Faturas';
 import Mais from './pages/Mais';
 import Login from './pages/Login';
+import Importar from './pages/Importar';
+import Orcamento from './pages/Orcamento';
+import Configuracoes from './pages/Configuracoes';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 
 /** O build é servido em /app (ver vite.config.ts e SpaController no backend). */
@@ -40,6 +43,9 @@ function Tabs() {
               <Route path="/lancar" element={<Lancar />} />
               <Route path="/faturas" element={<Faturas />} />
               <Route path="/mais" element={<Mais />} />
+              <Route path="/importar" element={<Importar />} />
+              <Route path="/orcamento" element={<Orcamento />} />
+              <Route path="/configuracoes" element={<Configuracoes />} />
               <Route path="*" element={<Navigate to="/inicio" replace />} />
             </Routes>
           </IonRouterOutlet>

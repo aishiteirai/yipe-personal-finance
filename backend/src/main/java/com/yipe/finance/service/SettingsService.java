@@ -26,10 +26,12 @@ public class SettingsService {
     private final CategoryRepository categoryRepository;
     private final SalaryRepository salaryRepository;
     private final TransactionRepository transactionRepository;
+    private final BudgetSettingsService budgetSettings;
 
     public SettingsService(CardRepository cardRepository, AccountRepository accountRepository,
                            CategoryRepository categoryRepository, SalaryRepository salaryRepository,
-                           TransactionRepository transactionRepository) {
+                           TransactionRepository transactionRepository, BudgetSettingsService budgetSettings) {
+        this.budgetSettings = budgetSettings;
         this.cardRepository = cardRepository;
         this.accountRepository = accountRepository;
         this.categoryRepository = categoryRepository;
@@ -116,6 +118,7 @@ public class SettingsService {
         categoryRepository.save(new Category(nome));
         if (renaming) {
             transactionRepository.renameCategoria(originalNome, nome);
+            budgetSettings.renameCategory(originalNome, nome);
             categoryRepository.deleteById(originalNome);
         }
     }
@@ -128,6 +131,7 @@ public class SettingsService {
                     + " lançamento(s). Renomeie em vez de excluir, ou recategorize no Extrato.");
         }
         categoryRepository.deleteById(nome);
+        budgetSettings.removeCategory(nome);
     }
 
     // ---------- helpers ----------

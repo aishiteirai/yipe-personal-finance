@@ -118,3 +118,49 @@ ion-item-divider { --background: var(--yipe-bg); --color: var(--yipe-text-second
 .login-brand ion-icon { font-size: 44px; color: var(--yipe-accent); }
 .login-brand h1 { margin: 4px 0 0; font-weight: 700; }
 .login-brand p { margin: 0; color: var(--yipe-text-secondary); }
+
+/* ---------- Chips roláveis (faturas, categorias do orçamento) ---------- */
+.chip-scroll {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 8px 12px 0;
+  scrollbar-width: none;
+}
+.chip-scroll ion-chip { flex: 0 0 auto; min-height: 36px; }
+
+/* ---------- Faturas ---------- */
+.invoice-head { display: flex; justify-content: space-between; align-items: center; }
+.invoice-card .balance { display: block; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.invoice-dates { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--yipe-text-secondary); font-size: 0.85rem; }
+.invoice-dates strong { color: var(--yipe-text-primary); font-variant-numeric: tabular-nums; }
+
+/* ---------- Importar extrato ---------- */
+.import-rows { padding: 0 12px; }
+.import-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--yipe-border);
+}
+.import-row ion-checkbox { margin-top: 2px; }
+.import-row.is-duplicate { opacity: 0.55; }
+.import-main { flex: 1; min-width: 0; }
+.import-top { display: flex; justify-content: space-between; gap: 8px; }
+.import-top .tx-desc { flex: 1; min-width: 0; }
+.import-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.import-selects ion-select { --padding-start: 10px; min-height: 38px; font-size: 0.85rem; }
+.import-actions-bar { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 12px; }
+.help summary { cursor: pointer; color: var(--yipe-text-secondary); }
+.help ul { color: var(--yipe-text-secondary); font-size: 0.85rem; padding-inline-start: 18px; }
+
+/* ---------- Orçamento ---------- */
+.bucket-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.bucket-values { text-align: right; font-variant-numeric: tabular-nums; }
+.bucket-left { margin-top: 8px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.bucket-warning .bar-fill { background: var(--yipe-warning); }
+.bucket-over .bar-fill { background: var(--yipe-danger); }
+.balance { display: block; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.group-segment { width: 156px; min-height: 32px; }
+.group-segment ion-segment-button { min-width: 0; --padding-start: 4px; --padding-end: 4px; font-size: 0.75rem; }

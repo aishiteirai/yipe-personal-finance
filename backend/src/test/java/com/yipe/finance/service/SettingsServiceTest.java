@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Testa contra o banco (H2) para provar que a cascata realmente atualiza os lançamentos. */
 @DataJpaTest
-@Import(SettingsService.class)
+@Import({SettingsService.class, BudgetSettingsService.class})
 class SettingsServiceTest {
 
     @Autowired SettingsService service;
