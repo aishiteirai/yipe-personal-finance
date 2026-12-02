@@ -4,7 +4,7 @@ name: App Android (APK)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - "mobile/**"
       - ".github/workflows/android-apk.yml"
@@ -76,13 +76,13 @@ jobs:
           path: yipe.apk
 
       - name: Publicar Release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v${{ github.run_number }}
           name: YIPE Android v1.0.${{ github.run_number }}
           body: |
             Baixe o `yipe.apk` abaixo pelo celular e instale.
-            Passo a passo completo em `documentation/mobile.md`.
+            Passo a passo completo em `docs/mobile.md`.
           files: yipe.apk
           make_latest: true

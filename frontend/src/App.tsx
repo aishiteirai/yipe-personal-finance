@@ -1,0 +1,53 @@
+import { IonApp, IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
+import { IonReactRouter } from '@ionic/react-router';
+import { add, cardOutline, ellipsisHorizontal, homeOutline, listOutline } from 'ionicons/icons';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Inicio from './pages/Inicio';
+import Extrato from './pages/Extrato';
+import Lancar from './pages/Lancar';
+import Faturas from './pages/Faturas';
+import Mais from './pages/Mais';
+
+/** Navegação principal: abas no rodapé, pensadas para o polegar. */
+export default function App() {
+  return (
+    <IonApp>
+      <IonReactRouter>
+        <IonTabs>
+          <IonRouterOutlet>
+            <Routes>
+              <Route path="/inicio" element={<Inicio />} />
+              <Route path="/extrato" element={<Extrato />} />
+              <Route path="/lancar" element={<Lancar />} />
+              <Route path="/faturas" element={<Faturas />} />
+              <Route path="/mais" element={<Mais />} />
+              <Route path="*" element={<Navigate to="/inicio" replace />} />
+            </Routes>
+          </IonRouterOutlet>
+          <IonTabBar slot="bottom">
+            <IonTabButton tab="inicio" href="/inicio">
+              <IonIcon aria-hidden="true" icon={homeOutline} />
+              <IonLabel>Início</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="extrato" href="/extrato">
+              <IonIcon aria-hidden="true" icon={listOutline} />
+              <IonLabel>Extrato</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="lancar" href="/lancar" className="tab-add">
+              <IonIcon aria-hidden="true" icon={add} />
+              <IonLabel>Lançar</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="faturas" href="/faturas">
+              <IonIcon aria-hidden="true" icon={cardOutline} />
+              <IonLabel>Faturas</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="mais" href="/mais">
+              <IonIcon aria-hidden="true" icon={ellipsisHorizontal} />
+              <IonLabel>Mais</IonLabel>
+            </IonTabButton>
+          </IonTabBar>
+        </IonTabs>
+      </IonReactRouter>
+    </IonApp>
+  );
+}

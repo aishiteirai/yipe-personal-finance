@@ -1,5 +1,5 @@
 {
-  "files": ["src/main/resources/templates/**/*.html"],
+  "files": ["backend/src/main/resources/templates/**/*.html"],
   "insertBefore": "</body>",
   "commentSyntax": "html",
   "cspChecked": true

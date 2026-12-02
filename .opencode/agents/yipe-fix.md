@@ -17,7 +17,7 @@ You specialize in diagnosing and fixing bugs in the YIPE Personal Finances proje
 ## Source Your Context
 
 Before fixing, read these:
-- {file:documentation/development.md} — known issues, file locations, expected fixes
+- {file:docs/development.md} — known issues, file locations, expected fixes
 - {file:CLAUDE.md} — project stack, conventions, gotchas
 - {file:.opencode/skills/yipe-controller/SKILL.md} — controller patterns
 - {file:.opencode/skills/yipe-entity/SKILL.md} — entity patterns

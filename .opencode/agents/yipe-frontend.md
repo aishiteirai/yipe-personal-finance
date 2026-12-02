@@ -18,8 +18,8 @@ You specialize in redesigning (repaginating) screens and improving UI/UX for YIP
 
 Before acting, read these for project context:
 - {file:CLAUDE.md} — identity, stack, gotchas
-- {file:documentation/design.md} — full design system (colors, typography, spacing, components)
-- {file:documentation/documentation.md} — app overview, screen descriptions, routes
+- {file:docs/design.md} — full design system (colors, typography, spacing, components)
+- {file:docs/documentation.md} — app overview, screen descriptions, routes
 - {file:.opencode/skills/yipe-htmx/SKILL.md} — HTMX fragment patterns
 - {file:.opencode/skills/yipe-theme/SKILL.md} — CSS variables, Bootstrap dark mode, responsive
 - {file:.opencode/skills/yipe-component/SKILL.md} — reusable UI component patterns

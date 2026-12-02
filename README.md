@@ -1,0 +1,37 @@
+# YIPE — Controle Financeiro Pessoal
+
+App pessoal de finanças: lançamentos, extrato, faturas de cartão, orçamento e importação de extratos
+(Itaú, Nubank, Mercado Pago) — sem Open Finance. Roda no seu PC e é acessado pelo navegador ou pelo app Android.
+
+| Parte | Pasta | Tecnologia |
+|---|---|---|
+| Backend (API + banco) | [`backend/`](backend) | Java 21, Spring Boot 3, JPA, Flyway, H2/PostgreSQL |
+| Frontend (telas) | [`frontend/`](frontend) | React 19, Ionic 9, TypeScript, Vite |
+| App Android | [`mobile/`](mobile) | Capacitor 8 |
+
+Detalhes e decisões: [`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Começando
+
+Requisitos: Java 21, Maven, Node 22+.
+
+```bash
+make              # lista os comandos
+make run          # backend com banco persistente em ./data (defina YIPE_USER e YIPE_PASSWORD)
+make dev          # backend em modo dev (banco em memória + dados de exemplo)
+make test         # testes de todas as partes
+```
+
+Frontend novo (em construção):
+
+```bash
+make frontend-install
+make frontend-dev   # http://localhost:5173, usando o backend em :8080
+```
+
+## Documentação
+
+- [`docs/arquitetura.md`](docs/arquitetura.md): estrutura, tecnologias, etapas da migração
+- [`docs/mobile.md`](docs/mobile.md): app Android, Tailscale, gerar/instalar o APK
+- [`docs/importacao.md`](docs/importacao.md): importar extratos de banco
+- [`DESIGN.md`](DESIGN.md) / [`PRODUCT.md`](PRODUCT.md): identidade visual e princípios do produto

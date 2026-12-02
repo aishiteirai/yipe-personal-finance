@@ -1,7 +1,69 @@
-.PHONY: build run
+# YIPE — comandos do monorepo. Rode sempre da raiz do repositório.
+# `make` sem argumentos lista os comandos.
 
-build:
-	mvn compile -q
+BACKEND_JAR := backend/target/yipe-finance-0.0.1-SNAPSHOT.jar
 
-run: build
-	mvn spring-boot:run -Dspring-boot.run.profiles=dev
+.PHONY: help run dev build test \
+        backend-build backend-test backend-run backend-dev \
+        frontend-install frontend-dev frontend-test frontend-build \
+        mobile-sync
+
+help:
+	@echo "Uso diário"
+	@echo "  make run              Compila e roda o backend com banco persistente em ./data"
+	@echo "                        (defina YIPE_USER e YIPE_PASSWORD antes)"
+	@echo "  make dev              Backend em modo dev (banco em memória + dados de exemplo)"
+	@echo ""
+	@echo "Partes"
+	@echo "  make backend-build    Gera $(BACKEND_JAR)"
+	@echo "  make backend-test     Testes do backend"
+	@echo "  make frontend-install Instala dependências do frontend"
+	@echo "  make frontend-dev     Frontend em http://localhost:5173 (usa o backend em :8080)"
+	@echo "  make frontend-test    Typecheck + testes do frontend"
+	@echo "  make frontend-build   Build de produção em frontend/dist"
+	@echo "  make mobile-sync      Sincroniza o projeto Android (Capacitor)"
+	@echo ""
+	@echo "  make test             Testes de todas as partes"
+
+# ---------- Backend (Spring Boot) ----------
+
+backend-build:
+	mvn -q -f backend/pom.xml -DskipTests package
+
+backend-test:
+	mvn -q -f backend/pom.xml test
+
+# Roda da raiz para o banco continuar em ./data (mesmo lugar de antes da reorganização).
+backend-run: backend-build
+	java -jar $(BACKEND_JAR)
+
+backend-dev:
+	mvn -f backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev
+
+# ---------- Frontend (React + Ionic) ----------
+
+frontend-install:
+	npm --prefix frontend ci
+
+frontend-dev:
+	npm --prefix frontend run dev
+
+frontend-test:
+	npm --prefix frontend run typecheck
+	npm --prefix frontend test
+
+frontend-build:
+	npm --prefix frontend run build
+
+# ---------- App Android (Capacitor) ----------
+
+mobile-sync:
+	npm --prefix mobile ci
+	cd mobile && npx cap sync android
+
+# ---------- Atalhos ----------
+
+run: backend-run
+dev: backend-dev
+build: backend-build frontend-build
+test: backend-test frontend-test

@@ -92,7 +92,7 @@ Shimmer animation (surface → surface-hover → surface). Used on chart grid an
 
 ## Icons
 
-Bootstrap Icons 1.11. Full mapping in `documentation/design.md`. Key icons:
+Bootstrap Icons 1.11. Full mapping in `docs/design.md`. Key icons:
 - Logo: `bi-lightning-fill`
 - Dashboard: `bi-bar-chart-fill`
 - Transactions: `bi-cash-stack`
