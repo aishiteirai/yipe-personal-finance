@@ -265,4 +265,57 @@ class ImportExportServiceTest {
         assertThat(result.imported()).isEqualTo(2);
         assertThat(result.errors()).isEqualTo(0);
     }
+
+    @Test
+    @DisplayName("reimportar o mesmo arquivo não duplica (antes duplicava tudo)")
+    void confirmImport_skipsRowsAlreadyInDatabase() {
+        Transaction existing = tx("2026-06-15", "Mercado", "50.00", TransactionType.DEBIT, "Itaú");
+        when(repository.findByDataBetweenOrderByDataDesc(LocalDate.of(2026, 6, 15), LocalDate.of(2026, 6, 16)))
+                .thenReturn(List.of(existing));
+
+        ImportExportService.ImportResult result = service.confirmImport(List.of(
+                new String[]{"2026-06-15", "Mercado", "50", "DEBIT", "Alimentação", "Itaú", "Única"},
+                new String[]{"2026-06-16", "Padaria", "12.00", "DEBIT", "Alimentação", "Itaú", "Única"}
+        ));
+
+        assertThat(result.imported()).isEqualTo(1);
+        assertThat(result.skipped()).isEqualTo(1);
+        verify(repository).saveAll(listCaptor.capture());
+        assertThat(listCaptor.getValue()).extracting(Transaction::getDescricao).containsExactly("Padaria");
+    }
+
+    @Test
+    @DisplayName("compras idênticas legítimas no mesmo dia continuam sendo importadas")
+    void confirmImport_keepsLegitIdenticalPurchases() {
+        // Banco já tem 1 café; o arquivo tem 2 cafés iguais no mesmo dia -> importa só o que falta (1).
+        when(repository.findByDataBetweenOrderByDataDesc(any(), any()))
+                .thenReturn(List.of(tx("2026-06-15", "Café", "8.50", TransactionType.DEBIT, "Itaú")));
+
+        ImportExportService.ImportResult result = service.confirmImport(List.of(
+                new String[]{"2026-06-15", "Café", "8.50", "DEBIT", "", "Itaú"},
+                new String[]{"2026-06-15", "Café", "8.50", "DEBIT", "", "Itaú"}
+        ));
+
+        assertThat(result.imported()).isEqualTo(1);
+        assertThat(result.skipped()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("deduplicação ignora maiúsculas/espaços e zeros à direita no valor")
+    void dedupKey_isNormalized() {
+        assertThat(ImportExportService.dedupKey(tx("2026-06-15", " MERCADO ", "50.00", TransactionType.DEBIT, "itaú")))
+                .isEqualTo(ImportExportService.dedupKey(tx("2026-06-15", "mercado", "50", TransactionType.DEBIT, "Itaú")));
+        assertThat(ImportExportService.dedupKey(tx("2026-06-15", "Mercado", "50", TransactionType.CREDIT, "Itaú")))
+                .isNotEqualTo(ImportExportService.dedupKey(tx("2026-06-15", "Mercado", "50", TransactionType.DEBIT, "Itaú")));
+    }
+
+    private static Transaction tx(String data, String descricao, String valor, TransactionType tipo, String conta) {
+        Transaction t = new Transaction();
+        t.setData(LocalDate.parse(data));
+        t.setDescricao(descricao);
+        t.setValor(new BigDecimal(valor));
+        t.setTipo(tipo);
+        t.setConta(conta);
+        return t;
+    }
 }

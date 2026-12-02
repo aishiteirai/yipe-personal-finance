@@ -8,7 +8,9 @@ public enum TransactionType {
     RESERVE("Reserva"),
     INCOME("Entrada"),
     ADJUSTMENT_INCOME("Ajuste Entrada"),
-    ADJUSTMENT_EXPENSE("Ajuste Saída");
+    ADJUSTMENT_EXPENSE("Ajuste Saída"),
+    /** Pagamento da fatura do cartão: sai da conta bancária; as compras em si já foram contadas como CREDIT. */
+    INVOICE_PAYMENT("Pagamento de Fatura");
 
     private final String displayName;
 

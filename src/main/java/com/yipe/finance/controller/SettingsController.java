@@ -1,15 +1,12 @@
 package com.yipe.finance.controller;
 
-import com.yipe.finance.entity.Account;
-import com.yipe.finance.entity.Card;
-import com.yipe.finance.entity.Category;
 import com.yipe.finance.entity.Salary;
 import com.yipe.finance.repository.AccountRepository;
 import com.yipe.finance.repository.CardRepository;
 import com.yipe.finance.repository.CategoryRepository;
 import com.yipe.finance.repository.SalaryRepository;
+import com.yipe.finance.service.SettingsService;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -24,9 +21,12 @@ public class SettingsController {
     private final AccountRepository accountRepository;
     private final CategoryRepository categoryRepository;
     private final SalaryRepository salaryRepository;
+    private final SettingsService settingsService;
 
     public SettingsController(CardRepository cardRepository, AccountRepository accountRepository,
-                              CategoryRepository categoryRepository, SalaryRepository salaryRepository) {
+                              CategoryRepository categoryRepository, SalaryRepository salaryRepository,
+                              SettingsService settingsService) {
+        this.settingsService = settingsService;
         this.cardRepository = cardRepository;
         this.accountRepository = accountRepository;
         this.categoryRepository = categoryRepository;
@@ -61,7 +61,6 @@ public class SettingsController {
         return "settings";
     }
 
-    @Transactional
     @PostMapping("/cards/save")
     public String saveCard(@RequestParam String nome,
                            @RequestParam String banco,
@@ -69,60 +68,51 @@ public class SettingsController {
                            @RequestParam Integer diaVencimento,
                            @RequestParam(defaultValue = "") String originalNome,
                            RedirectAttributes ra) {
-        if (!originalNome.isBlank() && !originalNome.equals(nome)) {
-            cardRepository.deleteById(originalNome);
-        }
-        cardRepository.save(new Card(nome, banco, diaFechamento, diaVencimento));
-        ra.addFlashAttribute("success", "Cartão salvo com sucesso!");
-        return "redirect:/settings#cards";
+        return run(ra, "cards", "Cartão salvo com sucesso!",
+                () -> settingsService.saveCard(originalNome, nome, banco, diaFechamento, diaVencimento));
     }
 
     @PostMapping("/cards/delete")
     public String deleteCard(@RequestParam String nome, RedirectAttributes ra) {
-        cardRepository.deleteById(nome);
-        ra.addFlashAttribute("success", "Cartão removido!");
-        return "redirect:/settings#cards";
+        return run(ra, "cards", "Cartão removido!", () -> settingsService.deleteCard(nome));
     }
 
-    @Transactional
     @PostMapping("/accounts/save")
     public String saveAccount(@RequestParam String nome,
                               @RequestParam String tipo,
                               @RequestParam(defaultValue = "") String originalNome,
                               RedirectAttributes ra) {
-        if (!originalNome.isBlank() && !originalNome.equals(nome)) {
-            accountRepository.deleteById(originalNome);
-        }
-        accountRepository.save(new Account(nome, tipo));
-        ra.addFlashAttribute("success", "Conta salva com sucesso!");
-        return "redirect:/settings#accounts";
+        return run(ra, "accounts", "Conta salva com sucesso!",
+                () -> settingsService.saveAccount(originalNome, nome, tipo));
     }
 
     @PostMapping("/accounts/delete")
     public String deleteAccount(@RequestParam String nome, RedirectAttributes ra) {
-        accountRepository.deleteById(nome);
-        ra.addFlashAttribute("success", "Conta removida!");
-        return "redirect:/settings#accounts";
+        return run(ra, "accounts", "Conta removida!", () -> settingsService.deleteAccount(nome));
     }
 
-    @Transactional
     @PostMapping("/categories/save")
     public String saveCategory(@RequestParam String nome,
                                @RequestParam(defaultValue = "") String originalNome,
                                RedirectAttributes ra) {
-        if (!originalNome.isBlank() && !originalNome.equals(nome)) {
-            categoryRepository.deleteById(originalNome);
-        }
-        categoryRepository.save(new Category(nome));
-        ra.addFlashAttribute("success", "Categoria salva com sucesso!");
-        return "redirect:/settings#categories";
+        return run(ra, "categories", "Categoria salva com sucesso!",
+                () -> settingsService.saveCategory(originalNome, nome));
     }
 
     @PostMapping("/categories/delete")
     public String deleteCategory(@RequestParam String nome, RedirectAttributes ra) {
-        categoryRepository.deleteById(nome);
-        ra.addFlashAttribute("success", "Categoria removida!");
-        return "redirect:/settings#categories";
+        return run(ra, "categories", "Categoria removida!", () -> settingsService.deleteCategory(nome));
+    }
+
+    /** Executa a ação e devolve sucesso ou o erro de validação como mensagem na tela. */
+    private String run(RedirectAttributes ra, String section, String successMessage, Runnable action) {
+        try {
+            action.run();
+            ra.addFlashAttribute("success", successMessage);
+        } catch (SettingsService.SettingsException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/settings#" + section;
     }
 
     @PostMapping("/salaries/save")

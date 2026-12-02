@@ -8,6 +8,7 @@ import com.yipe.finance.repository.AccountRepository;
 import com.yipe.finance.repository.CardRepository;
 import com.yipe.finance.repository.CategoryRepository;
 import com.yipe.finance.repository.SalaryRepository;
+import com.yipe.finance.service.SettingsService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -46,6 +48,9 @@ class SettingsControllerTest {
 
     @MockitoBean
     SalaryRepository salaryRepository;
+
+    @MockitoBean
+    SettingsService settingsService;
 
     @Test
     @DisplayName("GET /settings should return settings view")
@@ -172,8 +177,8 @@ class SettingsControllerTest {
     }
 
     @Test
-    @DisplayName("POST /settings/cards/save with rename should delete old card and save new")
-    void saveCard_withRename_shouldReplace() throws Exception {
+    @DisplayName("POST /settings/cards/save with rename should delegate to the service (cascata)")
+    void saveCard_withRename_shouldDelegate() throws Exception {
         mockMvc.perform(post("/settings/cards/save")
                         .param("nome", "NovoNome")
                         .param("banco", "Banco")
@@ -182,9 +187,24 @@ class SettingsControllerTest {
                         .param("originalNome", "NomeAntigo")
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/settings#cards"));
+                .andExpect(redirectedUrl("/settings#cards"))
+                .andExpect(flash().attributeExists("success"));
 
-        verify(cardRepository).deleteById("NomeAntigo");
-        verify(cardRepository).save(any(Card.class));
+        verify(settingsService).saveCard("NomeAntigo", "NovoNome", "Banco", 10, 15);
+    }
+
+    @Test
+    @DisplayName("erro de validação vira mensagem na tela, não página de erro")
+    void deleteCategory_inUse_shouldShowError() throws Exception {
+        doThrow(new SettingsService.SettingsException("A categoria tem 3 lançamento(s)."))
+                .when(settingsService).deleteCategory("Lazer");
+
+        mockMvc.perform(post("/settings/categories/delete")
+                        .param("nome", "Lazer")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/settings#categories"))
+                .andExpect(flash().attribute("error", "A categoria tem 3 lançamento(s)."))
+                .andExpect(flash().attributeCount(1));
     }
 }

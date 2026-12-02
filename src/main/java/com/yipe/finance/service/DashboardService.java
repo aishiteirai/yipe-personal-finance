@@ -38,7 +38,9 @@ public class DashboardService {
 
     public BigDecimal computeSaldoGeral() {
         BigDecimal entradas = sumByTypes(List.of(TransactionType.INCOME, TransactionType.ADJUSTMENT_INCOME));
-        BigDecimal saidas = sumByTypes(List.of(TransactionType.DEBIT, TransactionType.VR, TransactionType.ADJUSTMENT_EXPENSE));
+        // Compras no crédito (CREDIT) não saem do saldo na hora: saem quando a fatura é paga (INVOICE_PAYMENT).
+        BigDecimal saidas = sumByTypes(List.of(TransactionType.DEBIT, TransactionType.VR,
+                TransactionType.ADJUSTMENT_EXPENSE, TransactionType.INVOICE_PAYMENT));
         BigDecimal investimentos = sumByTypes(List.of(TransactionType.INVESTMENT, TransactionType.RESERVE));
         return entradas.subtract(saidas).subtract(investimentos);
     }

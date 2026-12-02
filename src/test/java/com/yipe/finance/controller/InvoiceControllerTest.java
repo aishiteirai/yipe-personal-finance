@@ -1,5 +1,11 @@
 package com.yipe.finance.controller;
 
+import com.yipe.finance.repository.AccountRepository;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import com.yipe.finance.entity.Card;
 import com.yipe.finance.service.InvoiceService;
 import org.junit.jupiter.api.DisplayName;
@@ -27,6 +33,9 @@ class InvoiceControllerTest {
     @MockitoBean
     InvoiceService invoiceService;
 
+    @MockitoBean
+    AccountRepository accountRepository;
+
     @Test
     @DisplayName("GET /invoices with no cards should show empty state")
     void invoices_withNoCards_shouldShowEmptyState() throws Exception {
@@ -46,8 +55,7 @@ class InvoiceControllerTest {
         when(invoiceService.getCardsWithTransactions()).thenReturn(List.of(card));
         when(invoiceService.getInvoicePeriods("Nubank")).thenReturn(List.of("2026-06"));
         when(invoiceService.getInvoice("Nubank", "2026-06"))
-                .thenReturn(new InvoiceService.InvoiceData(
-                        "Nubank", "2026-06", BigDecimal.valueOf(1500), 10, "Junho", 2026, List.of()));
+                .thenReturn(invoice("Nubank", "2026-06", 1500));
 
         mockMvc.perform(get("/invoices"))
                 .andExpect(status().isOk())
@@ -66,8 +74,7 @@ class InvoiceControllerTest {
         when(invoiceService.getCardsWithTransactions()).thenReturn(List.of(card, card2));
         when(invoiceService.getInvoicePeriods("Inter")).thenReturn(List.of("2026-07", "2026-06"));
         when(invoiceService.getInvoice("Inter", "2026-07"))
-                .thenReturn(new InvoiceService.InvoiceData(
-                        "Inter", "2026-07", BigDecimal.valueOf(800), 15, "Julho", 2026, List.of()));
+                .thenReturn(invoice("Inter", "2026-07", 800));
 
         mockMvc.perform(get("/invoices")
                         .param("cartao", "Inter")
@@ -86,8 +93,7 @@ class InvoiceControllerTest {
         when(invoiceService.getCardsWithTransactions()).thenReturn(List.of(card));
         when(invoiceService.getInvoicePeriods("Nubank")).thenReturn(List.of("2026-06", "2026-05"));
         when(invoiceService.getInvoice("Nubank", "2026-06"))
-                .thenReturn(new InvoiceService.InvoiceData(
-                        "Nubank", "2026-06", BigDecimal.valueOf(1500), 10, "Junho", 2026, List.of()));
+                .thenReturn(invoice("Nubank", "2026-06", 1500));
 
         mockMvc.perform(get("/invoices")
                         .param("mesAno", "2099-01"))
@@ -95,5 +101,51 @@ class InvoiceControllerTest {
                 .andExpect(view().name("invoices"))
                 .andExpect(model().attribute("selectedPeriod", "2026-06"))
                 .andExpect(model().attributeExists("invoice"));
+    }
+
+    @Test
+    @DisplayName("GET /invoices sem período abre a fatura atual do cartão")
+    void invoices_withoutPeriod_opensCurrentInvoice() throws Exception {
+        var card = new Card("Nubank", "Nubank", 25, 5);
+        when(invoiceService.getCardsWithTransactions()).thenReturn(List.of(card));
+        when(invoiceService.getInvoicePeriods("Nubank")).thenReturn(List.of("2026-08", "2026-07", "2026-06"));
+        when(invoiceService.currentPeriod("Nubank")).thenReturn("2026-07");
+        when(invoiceService.getInvoice("Nubank", "2026-07")).thenReturn(invoice("Nubank", "2026-07", 300));
+
+        mockMvc.perform(get("/invoices"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedPeriod", "2026-07"));
+    }
+
+    @Test
+    @DisplayName("POST /invoices/pay registra o pagamento e volta para a fatura")
+    void pay_shouldRegisterPaymentAndRedirect() throws Exception {
+        mockMvc.perform(post("/invoices/pay")
+                        .param("cartao", "Cartão Nubank")
+                        .param("mesAno", "2026-07")
+                        .param("conta", "Itaú")
+                        .param("data", "2026-07-05")
+                        .param("valor", "300.50")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/invoices?cartao=Cart%C3%A3o%20Nubank&mesAno=2026-07"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(invoiceService).pay("Cartão Nubank", "2026-07", "Itaú",
+                LocalDate.of(2026, 7, 5), new BigDecimal("300.50"));
+    }
+
+    @Test
+    @DisplayName("página inexistente responde 404 (antes respondia 200)")
+    void unknownPage_shouldReturn404() throws Exception {
+        mockMvc.perform(get("/nao-existe"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error"));
+    }
+
+    private static InvoiceService.InvoiceData invoice(String card, String mesAno, int total) {
+        YearMonth due = YearMonth.parse(mesAno);
+        return new InvoiceService.InvoiceData(card, mesAno, BigDecimal.valueOf(total), BigDecimal.ZERO,
+                due.minusMonths(1).atDay(25), due.atDay(5), "Mês", due.getYear(), List.of());
     }
 }
