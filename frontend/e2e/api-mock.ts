@@ -20,6 +20,13 @@ export const dashboard = {
   flows: [], yearByCategory: {},
 };
 
+/** Vencimento daqui a 10 dias (ISO, horário local): gera avisos futuros nos testes do app. */
+export const UPCOMING_DUE = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() + 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+})();
+
 export function tx(overrides: Record<string, unknown> = {}) {
   return {
     id: 1, date: new Date().toISOString().slice(0, 10), type: 'DEBIT', typeLabel: 'Débito/Pix', amount: '32.50',
@@ -153,6 +160,14 @@ export async function mockApi(page: Page, opts: { loggedIn?: boolean; transactio
     }
     if (path === '/imports/prev-1/confirm') return json(200, { imported: body.include.length, ignored: 3 - body.include.length });
     if (path === '/dashboard') return json(200, dashboard);
+    if (path === '/invoices/upcoming') {
+      return json(200, [
+        { card: 'Cartão Nubank', period: '2026-04', label: 'Abril/2026', dueDate: '2026-04-05', total: '250.00',
+          remaining: '250.00', status: 'Atrasada' },
+        { card: 'Cartão Nubank', period: UPCOMING_DUE.slice(0, 7), label: 'Próxima', dueDate: UPCOMING_DUE,
+          total: '99.90', remaining: '99.90', status: 'Fechada' },
+      ]);
+    }
     if (path === '/export') {
       return route.fulfill({ status: 200, contentType: 'text/csv',
         headers: { ...cors, 'Content-Disposition': 'attachment; filename="yipe_backup_2026-12-02.csv"' },

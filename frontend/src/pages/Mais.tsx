@@ -1,8 +1,11 @@
 import {
-  IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonPage, IonTitle, IonToolbar,
+  IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonPage, IonTitle, IonToggle, IonToolbar,
 } from '@ionic/react';
-import { barChartOutline, cloudUploadOutline, downloadOutline, logOutOutline, openOutline, serverOutline, settingsOutline } from 'ionicons/icons';
+import { barChartOutline, cloudUploadOutline, downloadOutline, logOutOutline, notificationsOutline, openOutline, serverOutline, settingsOutline } from 'ionicons/icons';
 import { isNativeApp } from '../lib/server';
+import { remindersEnabled, setRemindersEnabled, syncInvoiceReminders } from '../lib/native';
+import { useUpcomingInvoices } from '../api/hooks';
+import { useState } from 'react';
 import { downloadFile } from '../api/client';
 import { useNotify } from '../lib/useNotify';
 import { useAuth } from '../auth/AuthProvider';
@@ -12,6 +15,14 @@ export default function Mais() {
   const native = isNativeApp();
   /** Telas antigas ficam no servidor; no app (que roda de dentro do APK) o caminho precisa do endereço dele. */
   const legacy = (path: string) => (native ? `${server}${path}` : path);
+  const upcoming = useUpcomingInvoices();
+  const [reminders, setReminders] = useState(remindersEnabled);
+
+  function toggleReminders(on: boolean) {
+    setReminders(on);
+    setRemindersEnabled(on);
+    void syncInvoiceReminders(upcoming.data ?? []);
+  }
   const notify = useNotify();
 
   async function backup() {
@@ -64,6 +75,12 @@ export default function Mais() {
           </IonList>
           {native && (
             <IonList inset>
+              <IonItem>
+                <IonIcon icon={notificationsOutline} slot="start" aria-hidden="true" />
+                <IonToggle checked={reminders} onIonChange={(e) => toggleReminders(e.detail.checked)}>
+                  Avisos de vencimento de fatura
+                </IonToggle>
+              </IonItem>
               <IonItem button detail={false} onClick={() => resetServer()}>
                 <IonIcon icon={serverOutline} slot="start" aria-hidden="true" />
                 <IonLabel>

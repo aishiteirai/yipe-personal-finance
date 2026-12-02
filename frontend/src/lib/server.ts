@@ -2,10 +2,11 @@
  * Endereço do servidor YIPE no app Android. No navegador a API fica na mesma origem e nada disto é usado.
  */
 
-/** Rodando dentro do app (Capacitor)? */
+import { Capacitor } from '@capacitor/core';
+
+/** Rodando dentro do app Android? (mesma detecção que os plugins do Capacitor usam: a ponte nativa) */
 export function isNativeApp(): boolean {
-  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-  return !!cap?.isNativePlatform?.();
+  return Capacitor.isNativePlatform();
 }
 
 /**

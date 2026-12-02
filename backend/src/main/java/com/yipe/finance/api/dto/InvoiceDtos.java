@@ -32,4 +32,13 @@ public final class InvoiceDtos {
 
     public record PaymentRequest(@NotBlank String account, @NotNull LocalDate date,
                                  @NotNull @Positive @Money BigDecimal amount) {}
+
+    /** Fatura a pagar (resumo, sem as compras). */
+    public record UpcomingInvoice(String card, String period, String label, LocalDate dueDate,
+                                  @Money BigDecimal total, @Money BigDecimal remaining, String status) {
+        public static UpcomingInvoice of(InvoiceService.InvoiceData i) {
+            return new UpcomingInvoice(i.getCartaoNome(), i.getMesAno(), i.getNomeMes() + "/" + i.getAno(),
+                    i.getVencimento(), i.getTotal(), i.getRestante(), i.getStatus());
+        }
+    }
 }

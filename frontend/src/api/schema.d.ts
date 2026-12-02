@@ -304,6 +304,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invoices/upcoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faturas a pagar de todos os cartões (inclui atrasadas dos últimos dias), da que vence primeiro. Usado no Início e nos avisos de vencimento do app. */
+        get: operations["upcoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/imports/{id}": {
         parameters: {
             query?: never;
@@ -642,6 +659,24 @@ export interface components {
         TypeDto: {
             value: string;
             label: string;
+        };
+        UpcomingInvoice: {
+            card: string;
+            period: string;
+            label: string;
+            /** Format: date */
+            dueDate: string;
+            /**
+             * Format: decimal
+             * @example 1234.56
+             */
+            total: string;
+            /**
+             * Format: decimal
+             * @example 1234.56
+             */
+            remaining: string;
+            status: string;
         };
         CategoryAmount: {
             category: string;
@@ -1481,6 +1516,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MetaDto"];
+                };
+            };
+        };
+    };
+    upcoming: {
+        parameters: {
+            query?: {
+                overdueDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpcomingInvoice"][];
                 };
             };
         };

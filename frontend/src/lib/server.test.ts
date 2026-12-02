@@ -38,10 +38,10 @@ describe('checkServer', () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
     expect(await checkServer('https://x')).toBe('unreachable');
   });
-  it('detecta o app pelo Capacitor', () => {
+  it('detecta o app pela ponte nativa do Android', () => {
     expect(isNativeApp()).toBe(false);
-    (window as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true };
+    (window as unknown as { androidBridge: unknown }).androidBridge = { postMessage: () => undefined };
     expect(isNativeApp()).toBe(true);
-    delete (window as unknown as { Capacitor?: unknown }).Capacitor;
+    delete (window as unknown as { androidBridge?: unknown }).androidBridge;
   });
 });
