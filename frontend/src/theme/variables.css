@@ -1,0 +1,100 @@
+/*
+ * Tema do YIPE sobre o Ionic. Tokens vêm do DESIGN.md (escuro, inspirado no GitHub).
+ * O app é sempre escuro: a paleta "dark.always" do Ionic é importada em main.tsx.
+ */
+:root {
+  --yipe-bg: #0d1117;
+  --yipe-surface: #161b22;
+  --yipe-surface-hover: #1c2128;
+  --yipe-border: #21262d;
+  --yipe-text-primary: #e6edf3;
+  --yipe-text-secondary: #8b949e;
+  --yipe-accent: #58a6ff;
+  --yipe-success: #3fb950;
+  --yipe-danger: #f85149;
+  --yipe-warning: #d29922;
+
+  --ion-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ion-background-color: var(--yipe-bg);
+  --ion-background-color-rgb: 13, 17, 23;
+  --ion-text-color: var(--yipe-text-primary);
+  --ion-text-color-rgb: 230, 237, 243;
+  --ion-border-color: var(--yipe-border);
+
+  --ion-toolbar-background: var(--yipe-bg);
+  --ion-toolbar-border-color: var(--yipe-border);
+  --ion-tab-bar-background: var(--yipe-surface);
+  --ion-tab-bar-border-color: var(--yipe-border);
+  --ion-tab-bar-color: var(--yipe-text-secondary);
+  --ion-tab-bar-color-selected: var(--yipe-accent);
+  --ion-item-background: var(--yipe-surface);
+  --ion-card-background: var(--yipe-surface);
+
+  --ion-color-primary: #58a6ff;
+  --ion-color-primary-rgb: 88, 166, 255;
+  --ion-color-primary-contrast: #0d1117;
+  --ion-color-primary-contrast-rgb: 13, 17, 23;
+  --ion-color-primary-shade: #4d92e0;
+  --ion-color-primary-tint: #69afff;
+
+  --ion-color-success: #3fb950;
+  --ion-color-success-rgb: 63, 185, 80;
+  --ion-color-success-contrast: #0d1117;
+  --ion-color-success-contrast-rgb: 13, 17, 23;
+  --ion-color-success-shade: #37a346;
+  --ion-color-success-tint: #52c062;
+
+  --ion-color-danger: #f85149;
+  --ion-color-danger-rgb: 248, 81, 73;
+  --ion-color-danger-contrast: #0d1117;
+  --ion-color-danger-contrast-rgb: 13, 17, 23;
+  --ion-color-danger-shade: #da4740;
+  --ion-color-danger-tint: #f9625b;
+
+  --ion-color-warning: #d29922;
+  --ion-color-warning-rgb: 210, 153, 34;
+  --ion-color-warning-contrast: #0d1117;
+  --ion-color-warning-contrast-rgb: 13, 17, 23;
+  --ion-color-warning-shade: #b9871e;
+  --ion-color-warning-tint: #d7a338;
+
+  --ion-color-medium: #8b949e;
+  --ion-color-medium-rgb: 139, 148, 158;
+  --ion-color-medium-contrast: #0d1117;
+  --ion-color-medium-contrast-rgb: 13, 17, 23;
+  --ion-color-medium-shade: #7a828b;
+  --ion-color-medium-tint: #979fa8;
+}
+
+/*
+ * A paleta escura do Ionic redefine fundo, toolbar, item e abas em ".md body"/".ios body".
+ * Reaplicamos os tokens do YIPE com a mesma especificidade (este arquivo é importado depois).
+ */
+.md body,
+.ios body {
+  --ion-background-color: var(--yipe-bg);
+  --ion-background-color-rgb: 13, 17, 23;
+  --ion-text-color: var(--yipe-text-primary);
+  --ion-text-color-rgb: 230, 237, 243;
+  --ion-border-color: var(--yipe-border);
+  --ion-toolbar-background: var(--yipe-bg);
+  --ion-toolbar-border-color: var(--yipe-border);
+  --ion-tab-bar-background: var(--yipe-surface);
+  --ion-tab-bar-border-color: var(--yipe-border);
+  --ion-item-background: var(--yipe-surface);
+  --ion-card-background: var(--yipe-surface);
+}
+
+/* Botão "+" central da barra de abas, destacado. */
+ion-tab-button.tab-add {
+  --color: var(--yipe-text-secondary);
+  --color-selected: var(--yipe-accent);
+}
+ion-tab-button.tab-add ion-icon {
+  background: var(--yipe-accent);
+  color: var(--yipe-bg);
+  border-radius: 999px;
+  padding: 4px;
+  font-size: 18px;
+}

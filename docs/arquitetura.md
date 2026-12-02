@@ -1,0 +1,123 @@
+# Arquitetura do YIPE
+
+Monorepo com três partes independentes, cada uma com seu build, seus testes e seu CI.
+
+```
+yipe-personal-finance/
+├── backend/    API REST + regras de negócio + banco (Spring Boot)
+├── frontend/   Interface web e do app, mobile-first (React + Ionic)
+├── mobile/     App Android que empacota o frontend (Capacitor)
+├── docs/       Documentação (este arquivo, mobile.md, importacao.md...)
+└── Makefile    Comandos de todas as partes (`make` lista)
+```
+
+```
+ Celular (APK)                         PC / servidor
+┌──────────────────────┐              ┌───────────────────────────────┐
+│ mobile/ (Capacitor)  │   HTTPS      │ backend/ (Spring Boot)        │
+│  └ frontend/dist ────┼── /api/v1 ──▶│  API REST → services → H2/PG  │
+└──────────────────────┘  (Tailscale) │                               │
+ Navegador ─────────────── /api/v1 ──▶│  serve também frontend/dist   │
+                                      └───────────────────────────────┘
+```
+
+O frontend é **um só** para o navegador e para o app. No app, ele roda de dentro do APK (abre instantâneo,
+mesmo com rede ruim) e só os dados trafegam. No navegador, o backend serve o build do frontend.
+
+---
+
+## Tecnologias
+
+### backend/
+
+| Item | Escolha | Por quê |
+|---|---|---|
+| Linguagem | **Java 21** | LTS; o projeto já é Java |
+| Framework | **Spring Boot 3.4** (Web MVC) | Já em uso; maduro para REST |
+| Persistência | **Spring Data JPA + Hibernate**, **Flyway** | Migrations versionadas (`V{n}__*.sql`, nunca editar as antigas) |
+| Banco | **H2 em arquivo** (padrão, `./data`) / **PostgreSQL** (perfil `prod`) | Uso pessoal sem instalar nada; Postgres se for para um servidor |
+| Segurança | **Spring Security**: sessão (telas atuais) e **token Bearer** para a API | Ver "Autenticação" abaixo |
+| Contrato da API | **springdoc-openapi** (OpenAPI 3) | Documenta a API e gera os tipos TypeScript do frontend |
+| Mapeamento | **MapStruct** | Entidade ↔ DTO sem código manual |
+| Testes | **JUnit 5, Mockito, AssertJ**, `@DataJpaTest` / `@WebMvcTest` | Já em uso (230 testes) |
+| Build | **Maven** (`backend/pom.xml`) | |
+
+Pacotes (`com.yipe.finance`): `entity`, `repository`, `service`, `importer` (OFX/CSV), `config`, `exception` e,
+para a API nova, **`api`** (controllers REST) + **`api.dto`**. O pacote `controller` + `templates/` (Thymeleaf)
+continua funcionando durante a migração e será removido na etapa 5.
+
+### frontend/
+
+| Item | Escolha | Por quê |
+|---|---|---|
+| Linguagem | **TypeScript 5.9** (strict) | A 7.0 (compilador em Go) ainda tem ferramentas se adaptando |
+| UI | **React 19** + **Ionic 9** (modo `md`) | Componentes com comportamento de app: abas, folhas (modal sheet), listas com deslizar, puxar p/ atualizar; feito para Capacitor |
+| Navegação | **React Router 6.30** via `@ionic/react-router` | Versão exigida pelo Ionic 9 |
+| Dados do servidor | **TanStack Query 5** | Cache, loading/erro, recarregar ao voltar para o app |
+| Build/dev | **Vite 8** | Dev server com proxy `/api` → `:8080` |
+| Ícones | **Ionicons 8** | Padrão do Ionic |
+| Testes | **Vitest 5** + **Testing Library** (jsdom) | Unidade/componente; Playwright para ponta a ponta mais adiante |
+| Formatação | `Intl.NumberFormat('pt-BR')` / `Intl.DateTimeFormat` | R$ 1.234,56 e datas BR sem biblioteca |
+| A definir na etapa 3 | formulários (**react-hook-form + zod**), gráficos (**Chart.js 4**) | Escolhidos quando a primeira tela precisar |
+
+Estrutura: `src/pages` (uma por tela), `src/components`, `src/api` (cliente HTTP + tipos), `src/theme`
+(tokens do `DESIGN.md` aplicados às variáveis do Ionic).
+
+> **npm:** use `npm ci` (funciona com o npm 10 do Node 22). Para *adicionar* dependências use npm 11+
+> (`npx npm@11 install <pacote>`): o npm 10 tem um bug com dependências opcionais do Vite 8.
+
+### mobile/
+
+| Item | Escolha | Por quê |
+|---|---|---|
+| Casca nativa | **Capacitor 8** (Android) | Reaproveita o frontend; APK sem Android Studio (build no GitHub Actions) |
+| Hoje | `www/index.html` abre o servidor remoto | Ponte até a etapa 4 |
+| Etapa 4 | `webDir` = `../frontend/dist` (frontend dentro do APK) | App instantâneo, recursos nativos |
+| Plugins planejados | `@capacitor/app`, `@capacitor/preferences` (URL do servidor e token), receber arquivo pelo "Compartilhar" (OFX direto do e-mail), notificações locais (vencimento de fatura), biometria | |
+| Distribuição | APK em GitHub Releases, assinado pelos secrets `YIPE_KEYSTORE_*` | Ver `docs/mobile.md` |
+
+---
+
+## Decisões da API (`/api/v1`)
+
+- **JSON em inglês, camelCase** (as entidades seguem em português, como hoje; o MapStruct converte).
+- **Dinheiro como string decimal** (`"1234.56"`): evita erro de ponto flutuante do JavaScript.
+  O frontend formata com `Intl.NumberFormat`.
+- **Datas ISO** (`"2026-03-10"`).
+- **Erros no formato Problem Details (RFC 9457)**, já suportado pelo Spring: `{ "status", "title", "detail" }`.
+- **Versão no caminho** (`/api/v1`): o app instalado no celular pode ficar uma versão atrás do servidor.
+
+### Autenticação
+
+- `POST /api/v1/auth/login` com usuário/senha devolve um **token opaco** aleatório (256 bits).
+- O backend guarda só o **hash** do token (tabela nova `api_tokens`: dispositivo, criado em, último uso).
+  Revogar = apagar a linha; trocar a senha revoga todos.
+- O frontend envia `Authorization: Bearer <token>`. No app, o token fica no `@capacitor/preferences`;
+  no navegador, no `localStorage`.
+- **CORS** liberado só para a origem do app (`https://localhost`) e para o Vite em dev (`http://localhost:5173`).
+- As telas Thymeleaf continuam com o login por sessão até serem removidas.
+
+---
+
+## Etapas da migração
+
+O app continua utilizável o tempo todo; cada etapa é um PR.
+
+| # | Etapa | Estado |
+|---|---|---|
+| 1 | Monorepo `backend/ frontend/ mobile/ docs/`, Makefile, CI por parte, esqueleto do frontend com a navegação final | ✅ |
+| 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ⏳ |
+| 3 | Telas novas, uma por vez: Lançar (folha rápida), Início, Extrato, Faturas, Importar, Orçamento, Configurações | ⏳ |
+| 4 | App empacota o frontend; tela de conexão vira parte do frontend; recursos nativos | ⏳ |
+| 5 | Remover Thymeleaf/HTMX/Bootstrap do backend; backend serve `frontend/dist` | ⏳ |
+
+### Princípios do redesign (etapa 3)
+
+Base: `PRODUCT.md` e `DESIGN.md` (escuro, técnico, "olhada de 30 segundos").
+
+- **Abas no rodapé** (Início, Extrato, **+**, Faturas, Mais): tudo ao alcance do polegar.
+- **Listas agrupadas por dia** em vez de tabelas; valores alinhados à direita, verde/vermelho só para dinheiro.
+- **Formulários em folha** que sobe de baixo; teclado numérico para valores; última conta/categoria lembradas.
+- **Alvos de toque ≥ 44 px**, nada de hover como única pista.
+- **Puxar para atualizar** e estados de carregando/vazio/erro em toda tela.
+- No desktop, o mesmo app com largura máxima e conteúdo centralizado (sem layout separado).

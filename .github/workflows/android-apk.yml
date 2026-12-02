@@ -83,6 +83,6 @@ jobs:
           name: YIPE Android v1.0.${{ github.run_number }}
           body: |
             Baixe o `yipe.apk` abaixo pelo celular e instale.
-            Passo a passo completo em `documentation/mobile.md`.
+            Passo a passo completo em `docs/mobile.md`.
           files: yipe.apk
           make_latest: true

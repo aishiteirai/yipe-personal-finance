@@ -6,7 +6,7 @@ description: Flyway migration conventions for YIPE Personal Finances. Version nu
 ## YIPE Flyway Migration Conventions
 
 ### Version Numbering
-- Files in `src/main/resources/db/migration/` — format: `V{version}__{description}.sql`
+- Files in `backend/src/main/resources/db/migration/` — format: `V{version}__{description}.sql`
 - Always check existing migrations for the next version number
 - Never modify existing migrations — create a new V{next} file
 - Current migrations: V1 (schema), V2 (seed), V3 (test data)

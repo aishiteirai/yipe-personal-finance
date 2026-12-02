@@ -2,10 +2,10 @@
   "$schema": "https://opencode.ai/config.json",
   "instructions": [
     "CLAUDE.md",
-    "documentation/development.md",
-    "documentation/documentation.md",
-    "documentation/design.md",
-    "documentation/YIPE-SKILLS-AND-AGENTS.md"
+    "docs/development.md",
+    "docs/documentation.md",
+    "docs/design.md",
+    "docs/YIPE-SKILLS-AND-AGENTS.md"
   ],
   "command": {
     "test": {

@@ -6,7 +6,7 @@ description: Test data seeding patterns for YIPE Personal Finances. V3 migration
 ## YIPE Test Data Conventions
 
 ### DataInitializer Pattern
-`src/main/java/com/yipe/finance/config/DataInitializer.java`
+`backend/src/main/java/com/yipe/finance/config/DataInitializer.java`
 
 ```java
 @Component

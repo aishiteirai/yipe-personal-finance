@@ -15,7 +15,7 @@ Spring Boot é um framework Java que **autoconfigura** um projeto Spring. Em vez
 
 **Problema que resolve:** Antes do Spring Boot, configurar um projeto Spring exigia dezenas de XMLs, configurações de `web.xml`, `applicationContext.xml`, `persistence.xml` etc. Spring Boot elimina quase toda essa configuração explícita.
 
-**Exemplo no YIPE:** O `pom.xml` declara `spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, e o Spring Boot automaticamente:
+**Exemplo no YIPE:** O `backend/pom.xml` declara `spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, e o Spring Boot automaticamente:
 - Sobe um Tomcat embutido (porta 8080)
 - Configura o Hibernate + DataSource (H2 em dev, PostgreSQL em prod)
 - Ativa o filtro de segurança do Spring Security

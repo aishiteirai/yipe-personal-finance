@@ -12,25 +12,27 @@ Celular (app YIPE) ──Tailscale (VPN privada, grátis)──▶ PC (servidor 
 
 Defina um usuário e senha (o padrão `admin/admin` só serve para testes):
 
+Na **raiz do repositório**:
+
 ```bash
 # Linux / macOS
 export YIPE_USER=seu_usuario
 export YIPE_PASSWORD='uma-senha-forte'
-mvn -q -DskipTests package
-java -jar target/yipe-finance-0.0.1-SNAPSHOT.jar
+make run
+# (equivale a: mvn -q -f backend/pom.xml -DskipTests package && java -jar backend/target/yipe-finance-0.0.1-SNAPSHOT.jar)
 ```
 
 ```powershell
 # Windows (PowerShell)
 $env:YIPE_USER="seu_usuario"; $env:YIPE_PASSWORD="uma-senha-forte"
-mvn -q -DskipTests package
-java -jar target\yipe-finance-0.0.1-SNAPSHOT.jar
+mvn -q -f backend/pom.xml -DskipTests package
+java -jar backend\target\yipe-finance-0.0.1-SNAPSHOT.jar
 ```
 
 - Os dados ficam em `./data/yipe.mv.db`. **Faça backup dessa pasta** (ou use *Importar/Exportar → CSV*).
   Para mudar o local, use `YIPE_DATA_DIR=/caminho`.
 - `PORT=9090` muda a porta (padrão 8080).
-- `mvn spring-boot:run -Dspring-boot.run.profiles=dev` continua sendo o modo de desenvolvimento:
+- `make dev` é o modo de desenvolvimento:
   banco em memória com dados de exemplo.
 
 ## 2. Tailscale (acesso do celular ao PC, de qualquer lugar)

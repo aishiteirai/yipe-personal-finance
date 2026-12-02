@@ -1,23 +1,23 @@
 # YIPE Personal Finances — Session Memory
 
 ## Identity
-Personal finance control app (Spring Boot from Python/Streamlit). Single-user, server-side rendered with Thymeleaf + HTMX.
+Personal finance app, single-user. Monorepo being migrated from server-rendered Thymeleaf to API + SPA + Android app.
+Architecture, tech choices and migration stages: `docs/arquitetura.md` (read it before structural changes).
 
-## Stack
-Java 21 | Spring Boot 3.4.4 | Maven | Spring Data JPA + Hibernate | H2 (dev)/PostgreSQL (prod) | Flyway | Thymeleaf + Bootstrap 5 + HTMX + Chart.js | MapStruct 1.6.3 | Spring Security form login | JUnit 5 + Mockito + AssertJ
+## Layout
+- `backend/` — Java 21 | Spring Boot 3.4 | Maven | JPA/Hibernate | Flyway | H2 file (default) / PostgreSQL (prod) | Spring Security | MapStruct | JUnit 5 + Mockito + AssertJ.
+  Package `com.yipe.finance`: entity/ repository/ service/ importer/ config/ exception/ controller/ (Thymeleaf, legacy) — new REST goes in `api/` + `api/dto/` under `/api/v1`.
+- `frontend/` — React 19 | Ionic 9 (mode md) | React Router 6.30 | TanStack Query 5 | TypeScript 5.9 strict | Vite 8 | Vitest 5 + Testing Library. Mobile-first; tokens from DESIGN.md in `src/theme/variables.css`.
+- `mobile/` — Capacitor 8 Android shell; APK built by `.github/workflows/android-apk.yml` (see `docs/mobile.md`).
+- `docs/` — documentation.
 
-Package: `com.yipe.finance` — controller/ | service/ | repository/ | entity/ | dto/ | mapper/ | config/ | exception/
-
-## Status
-All 13 migration phases complete. 29 source, 5 test files. Now entering maintenance + enhancement phase.
-
-## Commands
-- `mvn spring-boot:run -Dspring-boot.run.profiles=dev` — run
-- `mvn test` — all tests
-- `mvn compile -q` — fast compile
-- `mvn test-compile -q` — fast test compile
-- `java -jar target/yipe-finance-*.jar` — personal use: persistent H2 file DB in `./data` (`YIPE_DATA_DIR`), creds from `YIPE_USER`/`YIPE_PASSWORD`
-- `cd mobile && npm install && npx cap sync android` — Android app (Capacitor shell); APK built by `.github/workflows/android-apk.yml`. See `documentation/mobile.md`
+## Commands (run from repo root; `make` lists all)
+- `make run` — backend with persistent H2 in `./data` (`YIPE_DATA_DIR`), creds `YIPE_USER`/`YIPE_PASSWORD`
+- `make dev` — backend dev profile (in-memory + sample data)
+- `make backend-test` / `mvn -q -f backend/pom.xml test`
+- `make frontend-dev` (Vite :5173, proxies /api → :8080) / `make frontend-test` (typecheck + vitest) / `make frontend-build`
+- `make mobile-sync`
+- Frontend deps: `npm ci` works on npm 10; to add packages use npm 11 (`npx npm@11 install ...`) — npm 10 crashes on Vite 8 optional peers
 
 ## Agents
 - `@yipe-scaffold create module "name"` — full CRUD module
@@ -27,8 +27,8 @@ All 13 migration phases complete. 29 source, 5 test files. Now entering maintena
 ## Common Gotchas
 - MapStruct: `componentModel = "spring"` in `@Mapper`, constructor-inject the mapper
 - Flyway: never modify existing migrations, create V{next}. Sample data lives in `db/dev-seed` (dev profile only)
-- Bank statement import (OFX/CSV: Itaú, Nubank, Mercado Pago): `importer/` parses, `StatementImportService` classifies/dedups (`id_externo`, V5), `CategorySuggester` learns from history. See `documentation/importacao.md`
+- Bank statement import (OFX/CSV: Itaú, Nubank, Mercado Pago): `importer/` parses, `StatementImportService` classifies/dedups (`id_externo`, V5), `CategorySuggester` learns from history. See `docs/importacao.md`
 - Remember-me uses persistent tokens (`persistent_logins`, V4) so the mobile app stays logged in across restarts
-- HTMX fragments: return `String` (template path), NOT `@ResponseBody`
-- CSRF: use `th:action` on forms, or add hidden `_csrf` input
+- API conventions (`/api/v1`): English camelCase JSON, money as decimal strings, ISO dates, RFC 9457 errors
+- Legacy Thymeleaf only: HTMX fragments return `String` (template path); forms need `th:action` for CSRF
 - Entity fields: Portuguese (`nome`, `data`, `valor`); DTO fields: English

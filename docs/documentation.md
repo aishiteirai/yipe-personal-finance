@@ -191,14 +191,14 @@ Entity fields use Portuguese names (`nome`, `data`, `valor`, `tipo`). Transactio
 
 ```bash
 # Run in development mode
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+make dev   # mvn -f backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev
 
 # Run all tests
-mvn test
+make test
 
 # Build production JAR
-mvn package -DskipTests
-java -jar target/yipe-finance-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+make backend-build
+java -jar backend/target/yipe-finance-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 ```
 
 Open `http://localhost:8080` and log in with `admin` / `admin`.
@@ -207,27 +207,8 @@ Open `http://localhost:8080` and log in with `admin` / `admin`.
 
 ## 9. Project Layout
 
-```
-src/
-├── main/java/com/yipe/finance/
-│   ├── config/          # Security, web config, data initialization
-│   ├── controller/      # 7 controllers (one per screen)
-│   ├── dto/             # Data transfer objects
-│   ├── entity/          # JPA entities (Transaction, Category, etc.)
-│   ├── mapper/          # MapStruct mappers
-│   ├── repository/      # 5 Spring Data JPA repositories
-│   ├── service/         # Business logic (5 services)
-│   └── exception/       # Global error handler
-├── main/resources/
-│   ├── db/migration/    # 3 Flyway migrations (schema + seed data)
-│   ├── static/css/      # yipe.css (custom styles)
-│   ├── static/js/       # yipe.js (shared utilities)
-│   └── templates/       # 9 Thymeleaf templates
-└── test/java/com/yipe/finance/
-    ├── controller/      # 7 controller tests (@WebMvcTest)
-    ├── service/         # 4 service tests
-    └── repository/      # 5 repository tests (@DataJpaTest)
-```
+Monorepo: `backend/` (Spring Boot), `frontend/` (React + Ionic), `mobile/` (Capacitor), `docs/`.
+Estrutura detalhada, tecnologias e etapas da migração em [`arquitetura.md`](arquitetura.md).
 
 ---
 

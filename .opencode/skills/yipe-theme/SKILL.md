@@ -96,4 +96,4 @@ Use for: metric displays, form containers, data summaries.
 ### Icons
 - Bootstrap Icons 1.11 via CDN
 - `<i class="bi bi-{icon-name}"></i>` — always use icon classes, never emoji
-- See `documentation/design.md` for full emoji → icon mapping
+- See `docs/design.md` for full emoji → icon mapping
