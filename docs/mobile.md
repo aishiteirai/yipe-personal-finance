@@ -63,7 +63,7 @@ Para mudar de servidor depois: menu lateral → **Trocar servidor** (só aparece
 
 O workflow `.github/workflows/android-apk.yml` compila o APK na nuvem (grátis) e:
 - em PRs que mexem em `mobile/`, só valida o build (APK fica em *Artifacts*);
-- em push na `main` (ou rodando manualmente em *Actions → App Android (APK) → Run workflow*),
+- em push na `master` (ou rodando manualmente em *Actions → App Android (APK) → Run workflow*),
   publica uma Release `android-vN` com o `yipe.apk`.
 
 ### Chave de assinatura (faça uma vez)
