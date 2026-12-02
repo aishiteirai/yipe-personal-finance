@@ -2,6 +2,12 @@ spring:
   application:
     name: yipe-finance
 
+  # Extratos OFX/CSV de um ano inteiro passam fácil de 1 MB (padrão do Spring).
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
   # Banco persistente em arquivo (padrão para uso pessoal). Os dados ficam em ${YIPE_DATA_DIR:./data}.
   datasource:
     url: jdbc:h2:file:${YIPE_DATA_DIR:./data}/yipe;DB_CLOSE_ON_EXIT=FALSE

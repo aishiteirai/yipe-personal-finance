@@ -85,4 +85,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Modifying
     @Query("UPDATE Transaction t SET t.categoria = :novo WHERE t.categoria = :antigo")
     int renameCategoria(@Param("antigo") String antigo, @Param("novo") String novo);
+
+    @Query("SELECT t.idExterno FROM Transaction t WHERE t.conta = :conta AND t.idExterno IN :ids")
+    List<String> findExistingIdsExternos(@Param("conta") String conta, @Param("ids") java.util.Collection<String> ids);
+
+    @Query("SELECT t FROM Transaction t WHERE t.categoria IS NOT NULL AND t.data >= :desde ORDER BY t.data DESC, t.id DESC")
+    List<Transaction> findCategorizedSince(@Param("desde") LocalDate desde);
 }

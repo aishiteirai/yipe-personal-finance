@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Revisar importação</title></head>
+<body>
+<div layout:fragment="content">
+    <h1><i class="bi bi-list-check"></i> Revisar importação</h1>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <h6><i class="bi bi-bank"></i> Destino</h6>
+                <h5 class="mb-0 text-truncate" th:text="${preview.conta()}"></h5>
+                <small class="text-secondary" th:text="${preview.cartao()} ? 'Cartão de crédito' : 'Conta'"></small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <h6><i class="bi bi-file-earmark-text"></i> Formato</h6>
+                <h5 class="mb-0 text-truncate" th:text="${preview.formato()}" th:title="${preview.formato()}"></h5>
+                <small class="text-secondary" th:if="${preview.linhasIgnoradas() > 0}"
+                       th:text="${preview.linhasIgnoradas() + ' linha(s) de resumo ignorada(s)'}"></small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <h6><i class="bi bi-check2-square"></i> Selecionados</h6>
+                <h5 class="mb-0"><span id="countSelected" th:text="${preview.totalIncluidas()}"></span>
+                    de <span th:text="${#lists.size(preview.candidatos())}"></span></h5>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card">
+                <h6><i class="bi bi-files"></i> Já importados</h6>
+                <h5 class="mb-0" th:text="${preview.totalDuplicadas()}"></h5>
+                <small class="text-secondary">desmarcados</small>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-secondary small">
+        Confira o <strong>tipo</strong> e a <strong>categoria</strong> de cada linha. Categorias corrigidas aqui
+        ensinam o YIPE: na próxima importação o mesmo estabelecimento já vem certo.
+        Pagamentos de fatura e transferências entre suas próprias contas não são gastos: deixe-os como
+        "Pagamento de Fatura" ou "Não importar".
+    </p>
+
+    <form th:action="@{/import-export/extrato/confirm}" method="post" id="importForm">
+        <div class="table-responsive">
+            <table class="table table-sm align-middle import-table">
+                <thead>
+                <tr>
+                    <th><input type="checkbox" class="form-check-input" id="toggleAll" aria-label="Selecionar todos"></th>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th class="text-end">Valor</th>
+                    <th>Tipo</th>
+                    <th>Categoria</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${preview.candidatos()}"
+                    th:classappend="${c.duplicada()} ? 'opacity-50' : ''">
+                    <td>
+                        <input type="checkbox" class="form-check-input row-check" name="incluir"
+                               th:value="${c.index()}" th:checked="${c.incluidaPorPadrao()}"
+                               th:aria-label="${'Importar ' + c.descricao()}">
+                    </td>
+                    <td class="text-nowrap" th:text="${#temporals.format(c.data(), 'dd/MM/yy')}"></td>
+                    <td>
+                        <div th:text="${c.descricao()}"></div>
+                        <small class="text-secondary">
+                            <span th:if="${c.parcela() != 'Única'}" class="badge text-bg-secondary me-1"
+                                  th:text="${'Parcela ' + c.parcela()}"></span>
+                            <span th:if="${c.observacao() != null}" th:text="${c.observacao()}"></span>
+                        </small>
+                    </td>
+                    <td class="text-end text-nowrap"
+                        th:classappend="${c.tipo() != null and (c.tipo().name() == 'INCOME' or c.tipo().name() == 'ADJUSTMENT_INCOME' or c.valor().signum() < 0)} ? 'text-success' : ''"
+                        th:text="${'R$ ' + #numbers.formatDecimal(c.valor().abs(), 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td>
+                        <select class="form-select form-select-sm tipo-select" th:name="${'tipo_' + c.index()}"
+                                th:aria-label="${'Tipo de ' + c.descricao()}">
+                            <option value="IGNORAR" th:selected="${c.tipo() == null}">Não importar</option>
+                            <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.displayName}"
+                                    th:selected="${c.tipo() == t}"></option>
+                        </select>
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm" th:name="${'categoria_' + c.index()}"
+                                th:aria-label="${'Categoria de ' + c.descricao()}">
+                            <option value="">Sem categoria</option>
+                            <option th:each="cat : ${categorias}" th:value="${cat.nome}" th:text="${cat.nome}"
+                                    th:selected="${c.categoria() == cat.nome}"></option>
+                        </select>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3 import-actions">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-lg"></i> Importar <span id="countButton" th:text="${preview.totalIncluidas()}"></span> lançamento(s)
+            </button>
+            <a th:href="@{/import-export}" class="btn btn-outline-secondary"><i class="bi bi-x-circle"></i> Cancelar</a>
+        </div>
+    </form>
+
+    <script>
+        (function () {
+            const checks = () => Array.from(document.querySelectorAll('.row-check'));
+            const update = () => {
+                const n = checks().filter(c => c.checked).length;
+                document.getElementById('countSelected').textContent = n;
+                document.getElementById('countButton').textContent = n;
+            };
+            document.getElementById('toggleAll').addEventListener('change', e => {
+                checks().forEach(c => { c.checked = e.target.checked; });
+                update();
+            });
+            document.querySelectorAll('.row-check').forEach(c => c.addEventListener('change', update));
+            // Escolher "Não importar" desmarca a linha; escolher um tipo marca.
+            document.querySelectorAll('.tipo-select').forEach(sel => sel.addEventListener('change', () => {
+                const check = sel.closest('tr').querySelector('.row-check');
+                check.checked = sel.value !== 'IGNORAR';
+                update();
+            }));
+            document.getElementById('importForm').addEventListener('submit', e => {
+                const btn = e.target.querySelector('button[type=submit]');
+                btn.disabled = true;   // evita duplo envio
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

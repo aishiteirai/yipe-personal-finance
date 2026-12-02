@@ -34,6 +34,10 @@ public class Transaction {
     @Column(name = "parcela", length = 30)
     private String parcela = "Única";
 
+    /** ID da transação no banco de origem (OFX FITID, Nubank, Mercado Pago). Nulo para lançamentos manuais. */
+    @Column(name = "id_externo", length = 100)
+    private String idExterno;
+
     public Transaction() {}
 
     public Long getId() { return id; }
@@ -59,4 +63,7 @@ public class Transaction {
 
     public String getParcela() { return parcela; }
     public void setParcela(String parcela) { this.parcela = parcela; }
+
+    public String getIdExterno() { return idExterno; }
+    public void setIdExterno(String idExterno) { this.idExterno = idExterno; }
 }
