@@ -76,8 +76,8 @@ se houver Node). As telas antigas continuam em `/dashboard` e as duas convivem a
 | Item | Escolha | Por quê |
 |---|---|---|
 | Casca nativa | **Capacitor 8** (Android) | Reaproveita o frontend; APK sem Android Studio (build no GitHub Actions) |
-| Hoje | `www/index.html` abre o servidor remoto | Ponte até a etapa 4 |
-| Etapa 4 | `webDir` = `../frontend/dist` (frontend dentro do APK) | App instantâneo, recursos nativos |
+| Telas | `frontend/dist` copiado para `www/app` (`scripts/copy-web.mjs`); `www/index.html` só redireciona para `/app/index.html` | Mesmo build do navegador, app instantâneo |
+| Servidor | Escolhido na tela "Conectar ao servidor" do frontend (só aparece com `window.Capacitor`) | Chamadas vão para `<servidor>/api/v1`, com CORS |
 | Plugins planejados | `@capacitor/app`, `@capacitor/preferences` (URL do servidor e token), receber arquivo pelo "Compartilhar" (OFX direto do e-mail), notificações locais (vencimento de fatura), biometria | |
 | Distribuição | APK em GitHub Releases, assinado pelos secrets `YIPE_KEYSTORE_*` | Ver `docs/mobile.md` |
 
@@ -137,7 +137,7 @@ O app continua utilizável o tempo todo; cada etapa é um PR.
 | 1 | Monorepo `backend/ frontend/ mobile/ docs/`, Makefile, CI por parte, esqueleto do frontend com a navegação final | ✅ |
 | 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ✅ |
 | 3 | Telas novas: Login, Lançar, Início, Extrato, Faturas, Importar, Orçamento, Configurações, Mais (com backup CSV) | ✅ |
-| 4 | App empacota o frontend; tela de conexão vira parte do frontend; recursos nativos | ⏳ |
+| 4 | App empacota o frontend; tela de conexão vira parte do frontend ✅ · recursos nativos (compartilhar OFX, aviso de vencimento, biometria) ⏳ | 🚧 |
 | 5 | Remover Thymeleaf/HTMX/Bootstrap do backend; backend serve `frontend/dist` | ⏳ |
 
 ### Princípios do redesign (etapa 3)

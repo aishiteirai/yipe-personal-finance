@@ -7,6 +7,8 @@ export interface MockState {
   categories: string[];
   budgetSettings: Record<string, unknown>;
   invoicePaid: string;
+  /** Hosts que receberam chamadas da API (no modo app, deve ser o servidor configurado). */
+  hosts: Set<string>;
   requests: { method: string; path: string; body: unknown; auth: string | null }[];
 }
 
@@ -33,6 +35,7 @@ export async function mockApi(page: Page, opts: { loggedIn?: boolean; transactio
     budgetSettings: { needsPercent: 50, wantsPercent: 30, investPercent: 20, baseIncome: null,
       needsCategories: ['Alimentação', 'Transporte'], wantsCategories: ['Lazer'] },
     invoicePaid: '0.00',
+    hosts: new Set<string>(),
     requests: [],
   };
   let nextId = 100;
@@ -49,9 +52,17 @@ export async function mockApi(page: Page, opts: { loggedIn?: boolean; transactio
     const isJson = (req.headers()['content-type'] ?? '').includes('application/json');
     const body = isJson && req.postData() ? JSON.parse(req.postData()!) : undefined;
     const auth = req.headers()['authorization'] ?? null;
-    state.requests.push({ method, path, body, auth });
+    if (method !== 'OPTIONS') state.requests.push({ method, path, body, auth });
+    // No modo app a API é de outra origem: responde com CORS, como o backend real (ApiSecurityConfig).
+    const cors = {
+      'Access-Control-Allow-Origin': req.headers()['origin'] ?? '*',
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    };
+    if (method === 'OPTIONS') return route.fulfill({ status: 200, headers: cors });
+    state.hosts.add(url.host);
     const json = (status: number, data?: unknown) =>
-      route.fulfill({ status, contentType: 'application/json', body: data === undefined ? '' : JSON.stringify(data) });
+      route.fulfill({ status, contentType: 'application/json', headers: cors, body: data === undefined ? '' : JSON.stringify(data) });
 
     if (method === 'POST' && path === '/auth/login') {
       if (body.password !== 'segredo') return json(401, { status: 401, detail: 'Usuário ou senha inválidos.' });
@@ -144,7 +155,7 @@ export async function mockApi(page: Page, opts: { loggedIn?: boolean; transactio
     if (path === '/dashboard') return json(200, dashboard);
     if (path === '/export') {
       return route.fulfill({ status: 200, contentType: 'text/csv',
-        headers: { 'Content-Disposition': 'attachment; filename="yipe_backup_2026-12-02.csv"' },
+        headers: { ...cors, 'Content-Disposition': 'attachment; filename="yipe_backup_2026-12-02.csv"' },
         body: 'data,descricao,valor\n' });
     }
 

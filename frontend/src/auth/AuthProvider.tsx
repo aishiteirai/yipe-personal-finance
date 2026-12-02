@@ -1,9 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { getToken, login as apiLogin, logout as apiLogout, UNAUTHORIZED_EVENT } from '../api/client';
+import { getApiBaseUrl, getToken, login as apiLogin, logout as apiLogout, setApiBaseUrl, UNAUTHORIZED_EVENT } from '../api/client';
+import { isNativeApp } from '../lib/server';
 
 interface AuthState {
   loggedIn: boolean;
+  /** Endereço do servidor (só no app Android; no navegador é a própria origem e fica vazio). */
+  server: string;
+  /** No app: precisa escolher o servidor antes de tudo. */
+  needsServer: boolean;
+  setServer(url: string): void;
+  /** Sai e esquece o servidor (app Android: "Trocar servidor"). */
+  resetServer(): Promise<void>;
   login(username: string, password: string): Promise<void>;
   logout(): Promise<void>;
 }
@@ -21,6 +29,8 @@ function deviceName(): string {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [loggedIn, setLoggedIn] = useState(() => getToken() !== null);
+  const [server, setServerState] = useState(() => getApiBaseUrl());
+  const needsServer = isNativeApp() && !server;
 
   useEffect(() => {
     const onUnauthorized = () => {
@@ -45,7 +55,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [queryClient]);
 
-  const value = useMemo(() => ({ loggedIn, login, logout }), [loggedIn, login, logout]);
+  const setServer = useCallback((url: string) => {
+    setApiBaseUrl(url);
+    setServerState(url);
+  }, []);
+
+  const resetServer = useCallback(async () => {
+    try {
+      if (getToken()) await apiLogout();
+    } catch {
+      /* servidor fora do ar: troca mesmo assim */
+    }
+    queryClient.clear();
+    setApiBaseUrl(null);
+    setServerState('');
+    setLoggedIn(false);
+  }, [queryClient]);
+
+  const value = useMemo(
+    () => ({ loggedIn, login, logout, server, needsServer, setServer, resetServer }),
+    [loggedIn, login, logout, server, needsServer, setServer, resetServer],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

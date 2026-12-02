@@ -3,9 +3,10 @@ import { IonButton, IonContent, IonIcon, IonInput, IonItem, IonList, IonPage, Io
 import { flash } from 'ionicons/icons';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthProvider';
+import { isNativeApp } from '../lib/server';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, server, resetServer } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +57,12 @@ export default function Login() {
               </IonButton>
             </div>
           </form>
+          {isNativeApp() && server && (
+            <p className="muted ion-text-center">
+              Servidor: {new URL(server).host} ·{' '}
+              <button type="button" className="link-button" onClick={() => resetServer()}>trocar</button>
+            </p>
+          )}
         </div>
       </IonContent>
     </IonPage>

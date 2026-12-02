@@ -54,10 +54,15 @@ Só aparelhos logados na sua conta Tailscale enxergam esse endereço. O YIPE **n
 
 1. No GitHub, abra **Releases** do repositório e baixe o `yipe.apk` mais recente **pelo celular**.
 2. Abra o arquivo. O Android vai pedir para permitir "instalar apps desta fonte": permita.
-3. Abra o YIPE, digite o endereço do passo 2 e toque em **Conectar**.
-4. Faça login com **Manter conectado neste aparelho** marcado. O login vale por 90 dias e sobrevive a reinícios do servidor.
+3. Abra o YIPE, digite o endereço do passo 2 (ex.: `meu-pc.tail1234.ts.net`) e toque em **Conectar**.
+   O app confere se o endereço responde como o YIPE antes de seguir.
+4. Entre com seu usuário e senha. O login fica salvo no aparelho (token) até você sair ou trocar a senha no PC.
 
-Para mudar de servidor depois: menu lateral → **Trocar servidor** (só aparece dentro do app).
+Para mudar de servidor: **Mais → Trocar servidor**.
+
+> **Atualize o PC antes do app.** O app (a partir da etapa 4) conversa com a API `/api/v1`. Se o PC ainda estiver
+> com uma versão antiga do YIPE, a tela de conexão avisa ("não respondeu como o YIPE atualizado"): rode
+> `git pull` e `make run` no PC.
 
 ## 4. Gerar o APK (GitHub Actions)
 
@@ -99,17 +104,22 @@ npx cap open android   # abre no Android Studio; ou: cd android && ./gradlew ass
 
 ## Como o app funciona
 
-- `mobile/www/index.html` é a tela local de conexão: guarda o endereço do servidor, testa se ele responde
-  e então abre o YIPE. Se o PC estiver desligado, mostra o erro e um botão para tentar de novo.
-- O app acrescenta `YIPEApp` ao *user agent*; o `layout.html` usa isso para ligar a classe `in-app`
-  (respeita a área da barra de status e mostra o botão *Trocar servidor*).
-- O botão "voltar" do Android navega para a página anterior (plugin `@capacitor/app`).
+- O APK leva as **telas do frontend dentro dele** (`frontend/dist` → `mobile/www/app`, por `npm run sync` em
+  `mobile/` ou `make mobile-sync`). Ele abre `https://localhost/app/` e só os dados (API `/api/v1`) vêm pela rede.
+- O endereço do servidor e o token ficam no armazenamento do app. Quem atualizar de uma versão anterior não
+  precisa digitar o endereço de novo: o salvo pela tela de conexão antiga é reaproveitado.
+- O backend libera CORS para a origem do app (`https://localhost`); veja `yipe.api.cors-origins`.
+- "Versão antiga completa" (Mais) abre as telas antigas no servidor, dentro do app; o botão voltar retorna.
+- O botão "voltar" do Android navega para a tela anterior e, na primeira, fecha o app (plugin `@capacitor/app`).
 - Ícone e splash: `mobile/assets/` → `npm run assets` regenera os recursos Android.
 
 ### Limitações conhecidas
 
 - O PC precisa estar ligado com o YIPE rodando. Para ficar sempre online, migre o servidor para uma VPS
   ou um mini-PC e só troque o endereço no app.
-- Baixar arquivos (ex.: *Exportar CSV*) dentro do app ainda não funciona. Use o navegador para isso por enquanto.
-  Enviar arquivos (importar CSV) funciona normalmente.
-- As telas ainda carregam Bootstrap/HTMX/Chart.js de CDNs, então o celular precisa de internet além do Tailscale.
+- Baixar o backup CSV dentro do app ainda não funciona (o app avisa); use o navegador em `/app`.
+  Enviar arquivos (importar extrato) funciona normalmente.
+- Ainda sem os recursos nativos planejados: "Compartilhar → YIPE" para OFX, aviso de vencimento de fatura e
+  biometria (próxima parte da etapa 4).
+- Primeira versão com as telas dentro do APK: se o topo das telas ficar por baixo da barra de status do
+  Android, avise (é ajuste de área segura).

@@ -73,9 +73,10 @@ api-types: backend-build
 
 # ---------- App Android (Capacitor) ----------
 
-mobile-sync:
+# O APK leva o frontend dentro: build do frontend → copia para mobile/www/app → sincroniza o Android.
+mobile-sync: frontend-build
 	npm --prefix mobile ci
-	cd mobile && npx cap sync android
+	npm --prefix mobile run sync
 
 # ---------- Atalhos ----------
 

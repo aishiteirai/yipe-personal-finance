@@ -34,12 +34,23 @@ function write(key: string, value: string | null): void {
   }
 }
 
+/** Chave usada pela tela de conexão do app antigo (até a etapa 3): reaproveitada na primeira abertura. */
+const LEGACY_SERVER_KEY = 'yipe.serverUrl';
+
 export function getApiBaseUrl(): string {
-  return read(BASE_URL_KEY) ?? '';
+  const current = read(BASE_URL_KEY);
+  if (current !== null) return current;
+  const legacy = read(LEGACY_SERVER_KEY);
+  if (legacy) {
+    write(BASE_URL_KEY, legacy.replace(/\/+$/, ''));
+    return legacy.replace(/\/+$/, '');
+  }
+  return '';
 }
 
-export function setApiBaseUrl(url: string): void {
-  write(BASE_URL_KEY, url.replace(/\/+$/, ''));
+export function setApiBaseUrl(url: string | null): void {
+  write(BASE_URL_KEY, url === null ? null : url.replace(/\/+$/, ''));
+  if (url === null) write(LEGACY_SERVER_KEY, null);
 }
 
 export function getToken(): string | null {
