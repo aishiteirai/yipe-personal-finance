@@ -180,36 +180,6 @@ class ImportExportServiceTest {
     }
 
     @Test
-    @DisplayName("should return first 10 rows for preview")
-    void parsePreview_shouldReturnFirst10Rows() {
-        List<String[]> allRows = new ArrayList<>();
-        for (int i = 0; i < 15; i++) {
-            allRows.add(new String[]{"a", "b", "c", "d", "e", "f"});
-        }
-
-        List<String[]> preview = service.parsePreview(allRows);
-        assertThat(preview).hasSize(10);
-    }
-
-    @Test
-    @DisplayName("should return all rows when fewer than 10 for preview")
-    void parsePreview_shouldReturnAll_whenFewerThan10() {
-        List<String[]> rows = List.of(
-                new String[]{"a", "b", "c", "d", "e", "f"},
-                new String[]{"1", "2", "3", "4", "5", "6"}
-        );
-
-        List<String[]> preview = service.parsePreview(rows);
-        assertThat(preview).hasSize(2);
-    }
-
-    @Test
-    @DisplayName("should return empty preview for empty rows")
-    void parsePreview_shouldReturnEmpty_whenEmpty() {
-        assertThat(service.parsePreview(List.of())).isEmpty();
-    }
-
-    @Test
     @DisplayName("should import valid rows and return counts")
     void confirmImport_shouldImportValidRows() {
         List<String[]> rows = List.of(

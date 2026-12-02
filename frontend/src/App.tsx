@@ -12,6 +12,7 @@ import Servidor from './pages/Servidor';
 import Importar from './pages/Importar';
 import Orcamento from './pages/Orcamento';
 import Configuracoes from './pages/Configuracoes';
+import Relatorios from './pages/Relatorios';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { useEffect } from 'react';
 import { useIonRouter } from '@ionic/react';
@@ -52,6 +53,7 @@ function Tabs() {
               <Route path="/importar" element={<Importar />} />
               <Route path="/orcamento" element={<Orcamento />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
+              <Route path="/relatorios" element={<Relatorios />} />
               <Route path="*" element={<Navigate to="/inicio" replace />} />
             </Routes>
           </IonRouterOutlet>

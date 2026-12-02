@@ -53,4 +53,17 @@ public final class TransactionDtos {
     public record BulkUpdate(@NotEmpty List<Long> ids, String account, String category) {}
 
     public record BulkResult(int updated) {}
+
+    /**
+     * Nova configuração de uma compra parcelada.
+     *
+     * @param day     dia do mês de cada parcela (1–31; em meses curtos usa o último dia)
+     * @param count   quantidade de parcelas
+     * @param amount  valor de cada parcela
+     * @param account conta ou cartão
+     */
+    public record RestructureInstallments(@NotNull @Min(1) @Max(31) Integer day,
+                                          @NotNull @Min(1) @Max(120) Integer count,
+                                          @NotNull @Positive @Money BigDecimal amount,
+                                          @NotBlank String account) {}
 }

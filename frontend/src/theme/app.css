@@ -171,3 +171,14 @@ ion-item-divider { --background: var(--yipe-bg); --color: var(--yipe-text-second
 .upcoming-list { background: transparent; padding: 0; }
 .upcoming-list ion-item { --background: transparent; --padding-start: 0; --inner-padding-end: 0; }
 .upcoming-end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
+.tx-selected { background: var(--yipe-accent); color: var(--yipe-bg); }
+
+/* ---------- Relatórios ---------- */
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 140px; margin-top: 8px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.bar-v { width: 100%; min-height: 1px; border-radius: 3px 3px 0 0; background: var(--yipe-accent); opacity: 0.8; }
+.bar-col.is-current .bar-v { opacity: 1; background: var(--yipe-success); }
+.bar-x { font-size: 0.65rem; color: var(--yipe-text-secondary); height: 14px; line-height: 14px; }
+.flow-list { list-style: none; margin: 0; padding: 0; }
+.flow-list li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--yipe-border); font-size: 0.9rem; }
+.flow-list li:last-child { border-bottom: 0; }

@@ -36,15 +36,15 @@ mesmo com rede ruim) e só os dados trafegam. No navegador, o backend serve o bu
 | Framework | **Spring Boot 3.4** (Web MVC) | Já em uso; maduro para REST |
 | Persistência | **Spring Data JPA + Hibernate**, **Flyway** | Migrations versionadas (`V{n}__*.sql`, nunca editar as antigas) |
 | Banco | **H2 em arquivo** (padrão, `./data`) / **PostgreSQL** (perfil `prod`) | Uso pessoal sem instalar nada; Postgres se for para um servidor |
-| Segurança | **Spring Security**: sessão (telas atuais) e **token Bearer** para a API | Ver "Autenticação" abaixo |
+| Segurança | **Spring Security**: **token Bearer** na API; HTTP Basic só na documentação (`/swagger-ui.html`) e no console do H2 (dev) | Ver "Autenticação" abaixo |
 | Contrato da API | **springdoc-openapi** (OpenAPI 3) | Documenta a API e gera os tipos TypeScript do frontend |
 | Mapeamento | **MapStruct** | Entidade ↔ DTO sem código manual |
 | Testes | **JUnit 5, Mockito, AssertJ**, `@DataJpaTest` / `@WebMvcTest` | Já em uso (230 testes) |
 | Build | **Maven** (`backend/pom.xml`) | |
 
 Pacotes (`com.yipe.finance`): `entity`, `repository`, `service`, `importer` (OFX/CSV), `config`, `exception` e,
-para a API nova, **`api`** (controllers REST) + **`api.dto`**. O pacote `controller` + `templates/` (Thymeleaf)
-continua funcionando durante a migração e será removido na etapa 5.
+para a API nova, **`api`** (controllers REST) + **`api.dto`**. As telas Thymeleaf (`controller/`, `templates/`) foram
+removidas na etapa 5.
 
 ### frontend/
 
@@ -64,9 +64,9 @@ Estrutura: `src/pages` (uma por tela), `src/components`, `src/api` (cliente HTTP
 tipos gerados), `src/lib` (dinheiro, datas, regras de lançamento), `src/auth`, `src/theme` (tokens do
 `DESIGN.md` aplicados ao Ionic + estilos das telas), `e2e/` (Playwright).
 
-**Onde o frontend roda durante a migração:** o backend serve o build em **`/app`** (`SpaController`;
-o `pom.xml` copia `frontend/dist` para o jar quando ele existe, e `make run`/`make backend-build` geram o build
-se houver Node). As telas antigas continuam em `/dashboard` e as duas convivem até a etapa 5.
+**Onde o frontend roda:** o backend serve o build em **`/app`** (`SpaController`; o `pom.xml` copia
+`frontend/dist` para o jar quando ele existe, e `make run`/`make backend-build` geram o build se houver Node).
+`/` redireciona para `/app/`. No celular, o mesmo build vai dentro do APK.
 
 > **npm:** use `npm ci` (funciona com o npm 10 do Node 22). Para *adicionar* dependências use npm 11+
 > (`npx npm@11 install <pacote>`): o npm 10 tem um bug com dependências opcionais do Vite 8.
@@ -102,6 +102,8 @@ se houver Node). As telas antigas continuam em `/dashboard` e as duas convivem a
 | Dashboard | `GET /dashboard?year&month` (saldo, hoje, totais do mês, por dia, por categoria, fluxos, ano) |
 | Faturas | `GET /cards/{card}/invoices` · `GET /cards/{card}/invoices/{yyyy-MM}` · `POST /cards/{card}/invoices/{yyyy-MM}/payments` |
 | Orçamento | `GET /budget?year&month` (usa a configuração salva; parâmetros opcionais a substituem na consulta) · `GET/PUT /budget/settings` (tabela `orcamento_config`, V7) |
+| Parcelas | `GET /transactions/{id}/installments` · `POST /transactions/{id}/installments/restructure` |
+| Backup | `GET /export` (CSV) · `POST /backup/restore` (multipart `file`; ignora o que já existe) |
 | Cadastros | `GET/POST /accounts`, `PUT/DELETE /accounts/{name}` (idem `/cards`, `/categories`) · `/salaries` CRUD por id · `GET /meta` |
 | Importação | `POST /imports` (multipart: `file`, `account`) → prévia · `GET /imports/{id}` · `POST /imports/{id}/confirm` · `GET /export` (backup CSV) |
 
@@ -125,7 +127,9 @@ se houver Node). As telas antigas continuam em `/dashboard` e as duas convivem a
 - O frontend envia `Authorization: Bearer <token>`. No app, o token fica no `@capacitor/preferences`;
   no navegador, no `localStorage`.
 - **CORS** liberado só para a origem do app (`https://localhost`) e para o Vite em dev (`http://localhost:5173`).
-- As telas Thymeleaf continuam com o login por sessão até serem removidas.
+- Não há mais login por sessão nem cookies. A documentação da API (`/swagger-ui.html`, `/v3/api-docs`) pede o
+  usuário/senha do YIPE por HTTP Basic. Endereços das telas antigas (`/dashboard`, `/statement`…) redirecionam
+  para as telas novas (`WebConfig.LEGACY`).
 
 ---
 
@@ -139,7 +143,7 @@ O app continua utilizável o tempo todo; cada etapa é um PR.
 | 2 | API REST `/api/v1` (lançamentos, extrato, dashboard, faturas, orçamento, cadastros, importação) + token + OpenAPI + CORS | ✅ |
 | 3 | Telas novas: Login, Lançar, Início, Extrato, Faturas, Importar, Orçamento, Configurações, Mais (com backup CSV) | ✅ |
 | 4 | App empacota o frontend; tela de conexão no frontend; "Compartilhar → YIPE" (OFX/CSV); avisos de vencimento de fatura. Biometria adiada (ver abaixo) | ✅ |
-| 5 | Remover Thymeleaf/HTMX/Bootstrap do backend; backend serve `frontend/dist` | ⏳ |
+| 5 | Thymeleaf/HTMX/Bootstrap removidos; backend serve só a API e o `/app`; funções que só existiam nas telas antigas migradas (restaurar backup, alterar em massa, reestruturar parcelas, relatórios); endereços antigos redirecionam | ✅ |
 
 Rota nova da API nesta etapa: `GET /api/v1/invoices/upcoming` (faturas a pagar de todos os cartões).
 

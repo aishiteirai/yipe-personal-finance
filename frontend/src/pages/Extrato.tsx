@@ -3,13 +3,15 @@ import { useLocation } from 'react-router-dom';
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonInfiniteScroll, IonInfiniteScrollContent, IonItemDivider,
   IonItemGroup, IonItemOption, IonItemOptions, IonItemSliding, IonLabel, IonList, IonModal, IonPage, IonRefresher,
-  IonRefresherContent, IonSearchbar, IonTitle, IonToolbar, useIonAlert, type RefresherEventDetail,
+  IonFooter, IonRefresherContent, IonSearchbar, IonTitle, IonToolbar, useIonAlert, type RefresherEventDetail,
 } from '@ionic/react';
 import { useDeleteTransaction, useTransactions } from '../api/hooks';
 import { MonthPicker } from '../components/MonthPicker';
 import { EmptyState, ErrorState, LoadingList } from '../components/States';
 import { TransactionForm } from '../components/TransactionForm';
 import { TransactionItem } from '../components/TransactionItem';
+import { BulkEditForm } from '../components/BulkEditForm';
+import { InstallmentsEditor, isInstallment } from '../components/InstallmentsEditor';
 import { currentYearMonth, dayLabel, type YearMonth } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { groupByDay, type Transaction } from '../lib/transactions';
@@ -24,13 +26,13 @@ function useDebounced<T>(value: T, ms: number): T {
   return debounced;
 }
 
-/** Extrato agrupado por dia. Com busca, procura em todos os meses. */
 /** "?mes=2026-03" abre o extrato naquele mês (usado depois de importar um extrato antigo). */
 function monthFromUrl(search: string): YearMonth | null {
   const m = /^(\d{4})-(\d{2})$/.exec(new URLSearchParams(search).get('mes') ?? '');
   return m ? { year: Number(m[1]), month: Number(m[2]) } : null;
 }
 
+/** Extrato agrupado por dia. Com busca, procura em todos os meses. "Selecionar" altera vários de uma vez. */
 export default function Extrato() {
   const location = useLocation();
   const [ym, setYm] = useState<YearMonth>(() => monthFromUrl(location.search) ?? currentYearMonth());
@@ -43,6 +45,22 @@ export default function Extrato() {
   const query = useTransactions(q ? { q } : { year: ym.year, month: ym.month });
   const remove = useDeleteTransaction();
   const [editing, setEditing] = useState<Transaction | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [bulkOpen, setBulkOpen] = useState(false);
+
+  function toggleSelected(id: number) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  function stopSelecting() {
+    setSelecting(false);
+    setSelected(new Set());
+  }
   const [alert] = useIonAlert();
   const notify = useNotify();
 
@@ -77,7 +95,12 @@ export default function Extrato() {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Extrato</IonTitle>
+          <IonTitle>{selecting ? `${selected.size} selecionado(s)` : 'Extrato'}</IonTitle>
+          <IonButtons slot="end">
+            {selecting
+              ? <IonButton onClick={stopSelecting}>Cancelar</IonButton>
+              : <IonButton onClick={() => setSelecting(true)} disabled={items.length === 0}>Selecionar</IonButton>}
+          </IonButtons>
         </IonToolbar>
         <IonToolbar>
           <IonSearchbar
@@ -116,8 +139,10 @@ export default function Extrato() {
                 </IonItemDivider>
                 {g.items.map((t) => (
                   <IonItemSliding key={t.id} id={`slide-${t.id}`}>
-                    <TransactionItem t={t} onClick={() => setEditing(t)} />
-                    <IonItemOptions side="end">
+                    <TransactionItem t={t}
+                      selected={selecting ? selected.has(t.id) : undefined}
+                      onClick={() => (selecting ? toggleSelected(t.id) : setEditing(t))} />
+                    <IonItemOptions side="end" hidden={selecting}>
                       <IonItemOption color="danger"
                         onClick={() => confirmDelete(t, document.getElementById(`slide-${t.id}`) as HTMLIonItemSlidingElement)}>
                         Excluir
@@ -160,6 +185,16 @@ export default function Extrato() {
                     notify(message);
                   }}
                 />
+                {isInstallment(editing) && (
+                  <InstallmentsEditor
+                    key={`parcelas-${editing.id}`}
+                    transaction={editing}
+                    onDone={(message) => {
+                      setEditing(null);
+                      notify(message);
+                    }}
+                  />
+                )}
                 <div className="ion-padding-horizontal">
                   <IonButton expand="block" fill="clear" color="danger" onClick={() => confirmDelete(editing)}>
                     Excluir lançamento
@@ -169,7 +204,33 @@ export default function Extrato() {
             )}
           </IonContent>
         </IonModal>
+        <IonModal isOpen={bulkOpen} onDidDismiss={() => setBulkOpen(false)}>
+          {bulkOpen && (
+            <BulkEditForm
+              ids={[...selected]}
+              onDone={(message) => {
+                setBulkOpen(false);
+                if (message) {
+                  stopSelecting();
+                  notify(message);
+                }
+              }}
+            />
+          )}
+        </IonModal>
       </IonContent>
+      {selecting && (
+        <IonFooter>
+          <IonToolbar>
+            <div className="import-actions-bar">
+              <IonButton fill="clear" onClick={() => setSelected(new Set(items.map((t) => t.id)))}>Todos</IonButton>
+              <IonButton disabled={selected.size === 0} onClick={() => setBulkOpen(true)}>
+                Alterar {selected.size || ''}
+              </IonButton>
+            </div>
+          </IonToolbar>
+        </IonFooter>
+      )}
     </IonPage>
   );
 }

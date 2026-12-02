@@ -1,21 +1,27 @@
+import { useRef, useState } from 'react';
 import {
   IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonPage, IonTitle, IonToggle, IonToolbar,
+  useIonAlert,
 } from '@ionic/react';
-import { barChartOutline, cloudUploadOutline, downloadOutline, logOutOutline, notificationsOutline, openOutline, serverOutline, settingsOutline } from 'ionicons/icons';
-import { isNativeApp } from '../lib/server';
-import { remindersEnabled, setRemindersEnabled, syncInvoiceReminders } from '../lib/native';
-import { useUpcomingInvoices } from '../api/hooks';
-import { useState } from 'react';
-import { downloadFile } from '../api/client';
-import { useNotify } from '../lib/useNotify';
+import {
+  barChartOutline, cloudDownloadOutline, cloudUploadOutline, logOutOutline, notificationsOutline, pieChartOutline,
+  refreshCircleOutline, serverOutline, settingsOutline,
+} from 'ionicons/icons';
+import { ApiError, downloadFile } from '../api/client';
+import { useRestoreBackup, useUpcomingInvoices } from '../api/hooks';
 import { useAuth } from '../auth/AuthProvider';
+import { remindersEnabled, setRemindersEnabled, syncInvoiceReminders } from '../lib/native';
+import { isNativeApp } from '../lib/server';
+import { useNotify } from '../lib/useNotify';
 
 export default function Mais() {
   const { logout, server, resetServer } = useAuth();
   const native = isNativeApp();
-  /** Telas antigas ficam no servidor; no app (que roda de dentro do APK) o caminho precisa do endereço dele. */
-  const legacy = (path: string) => (native ? `${server}${path}` : path);
+  const notify = useNotify();
+  const [alert] = useIonAlert();
   const upcoming = useUpcomingInvoices();
+  const restore = useRestoreBackup();
+  const restoreInput = useRef<HTMLInputElement>(null);
   const [reminders, setReminders] = useState(remindersEnabled);
 
   function toggleReminders(on: boolean) {
@@ -23,7 +29,6 @@ export default function Mais() {
     setRemindersEnabled(on);
     void syncInvoiceReminders(upcoming.data ?? []);
   }
-  const notify = useNotify();
 
   async function backup() {
     if (native) {
@@ -36,6 +41,25 @@ export default function Mais() {
       notify('Não foi possível baixar o backup.', 'error');
     }
   }
+
+  async function onRestoreFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      const r = await restore.mutateAsync(file);
+      alert({
+        header: 'Backup restaurado',
+        message: `${r.imported} lançamento(s) restaurado(s)`
+          + (r.skipped ? `, ${r.skipped} já existiam` : '')
+          + (r.errors ? `, ${r.errors} linha(s) ignorada(s) por erro` : '') + '.',
+        buttons: ['OK'],
+      });
+    } catch (err) {
+      notify(err instanceof ApiError ? err.message : 'Não foi possível restaurar o backup.', 'error');
+    } finally {
+      if (restoreInput.current) restoreInput.current.value = '';
+    }
+  }
+
   return (
     <IonPage>
       <IonHeader>
@@ -46,6 +70,10 @@ export default function Mais() {
       <IonContent>
         <div className="page-narrow">
           <IonList inset>
+            <IonItem routerLink="/relatorios" detail>
+              <IonIcon icon={pieChartOutline} slot="start" aria-hidden="true" />
+              <IonLabel>Relatórios</IonLabel>
+            </IonItem>
             <IonItem routerLink="/orcamento" detail>
               <IonIcon icon={barChartOutline} slot="start" aria-hidden="true" />
               <IonLabel>Orçamento</IonLabel>
@@ -59,20 +87,27 @@ export default function Mais() {
               <IonLabel>Contas, cartões e categorias</IonLabel>
             </IonItem>
           </IonList>
+
           <IonList inset>
-            <IonListHeader><IonLabel>Outros</IonLabel></IonListHeader>
+            <IonListHeader><IonLabel>Backup</IonLabel></IonListHeader>
             <IonItem button detail={false} onClick={backup}>
-              <IonIcon icon={downloadOutline} slot="start" aria-hidden="true" />
+              <IonIcon icon={cloudDownloadOutline} slot="start" aria-hidden="true" />
               <IonLabel>
                 Baixar backup (CSV)
-                <p>Todos os lançamentos; restaure pela versão antiga, se precisar</p>
+                <p>Todos os lançamentos</p>
               </IonLabel>
             </IonItem>
-            <IonItem href={legacy('/dashboard')} detail>
-              <IonIcon icon={openOutline} slot="start" aria-hidden="true" />
-              <IonLabel>Versão antiga completa</IonLabel>
+            <IonItem button detail={false} onClick={() => restoreInput.current?.click()} disabled={restore.isPending}>
+              <IonIcon icon={refreshCircleOutline} slot="start" aria-hidden="true" />
+              <IonLabel>
+                Restaurar backup (CSV)
+                <p>O que já existe é ignorado: restaurar duas vezes não duplica</p>
+              </IonLabel>
             </IonItem>
           </IonList>
+          <input ref={restoreInput} type="file" accept=".csv,text/csv" hidden aria-label="Arquivo de backup"
+                 onChange={(e) => onRestoreFile(e.target.files?.[0])} />
+
           {native && (
             <IonList inset>
               <IonItem>
@@ -90,6 +125,7 @@ export default function Mais() {
               </IonItem>
             </IonList>
           )}
+
           <IonList inset>
             <IonItem button detail={false} onClick={() => logout()}>
               <IonIcon icon={logOutOutline} slot="start" color="danger" aria-hidden="true" />

@@ -22,10 +22,6 @@ for _ in $(seq 1 90); do
   sleep 1
 done
 
-# /v3/api-docs fica atrás do login das telas: faz login por formulário.
-CSRF=$(curl -s -c "$TMP/c" "http://localhost:$PORT/login" | sed -n 's/.*name="_csrf" value="\([^"]*\)".*/\1/p' | head -1)
-curl -s -b "$TMP/c" -c "$TMP/c" -o /dev/null \
-  --data-urlencode "username=openapi" --data-urlencode "password=openapi" --data-urlencode "_csrf=$CSRF" \
-  "http://localhost:$PORT/login"
-curl -sf -b "$TMP/c" "http://localhost:$PORT/v3/api-docs" | python3 -m json.tool --indent 2 > "$OUT"
+# /v3/api-docs exige o usuário e a senha do YIPE (HTTP Basic).
+curl -sf -u openapi:openapi "http://localhost:$PORT/v3/api-docs" | python3 -m json.tool --indent 2 > "$OUT"
 echo "OpenAPI gravado em ${OUT#$ROOT/}"

@@ -3,6 +3,9 @@ name: yipe-controller
 description: Controller conventions for YIPE Personal Finances. ModelAndView for pages, String for HTMX fragments, @Valid + BindingResult, error handling.
 ---
 
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
+
 ## YIPE Controller Conventions
 
 ### Controller Types

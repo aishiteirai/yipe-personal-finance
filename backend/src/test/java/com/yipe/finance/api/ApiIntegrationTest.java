@@ -150,9 +150,27 @@ class ApiIntegrationTest {
         }
 
         @Test
-        @DisplayName("token da API não abre as telas antigas (elas continuam com login por sessão)")
-        void tokenDoesNotOpenLegacyPages() throws Exception {
-            mvc.perform(auth(get("/dashboard"))).andExpect(status().is3xxRedirection());
+        @DisplayName("endereços das telas antigas redirecionam para as telas novas")
+        void legacyUrlsRedirect() throws Exception {
+            mvc.perform(get("/")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/app/"));
+            mvc.perform(get("/dashboard")).andExpect(redirectedUrl("/app/inicio"));
+            mvc.perform(get("/statement")).andExpect(redirectedUrl("/app/extrato"));
+            mvc.perform(get("/invoices")).andExpect(redirectedUrl("/app/faturas"));
+            mvc.perform(get("/login")).andExpect(redirectedUrl("/app/"));
+        }
+
+        @Test
+        @DisplayName("documentação da API exige usuário e senha (HTTP Basic); não há mais login por sessão")
+        void docsRequireBasicAuth() throws Exception {
+            mvc.perform(get("/v3/api-docs")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/v3/api-docs").with(org.springframework.security.test.web.servlet.request
+                            .SecurityMockMvcRequestPostProcessors.httpBasic("admin", "errada")))
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(get("/v3/api-docs").with(org.springframework.security.test.web.servlet.request
+                            .SecurityMockMvcRequestPostProcessors.httpBasic("admin", "admin")))
+                    .andExpect(status().isOk());
+            mvc.perform(post("/login").param("username", "admin").param("password", "admin"))
+                    .andExpect(status().is4xxClientError());
         }
 
         @Test
@@ -267,6 +285,43 @@ class ApiIntegrationTest {
             mvc.perform(auth(delete("/api/v1/transactions/" + id))).andExpect(status().isNoContent());
             mvc.perform(auth(get("/api/v1/transactions/" + id))).andExpect(status().isNotFound());
             mvc.perform(auth(delete("/api/v1/transactions/" + id))).andExpect(status().isNotFound());
+        }
+
+        @Test
+        @DisplayName("reestruturar parcelas: lista o grupo e refaz com novo dia, quantidade, valor e cartão")
+        void restructureInstallments() throws Exception {
+            JsonNode created = createTransaction("""
+                    {"type":"CREDIT","date":"2026-01-10","amount":"300.00","account":"Cartão Nubank",
+                     "description":"Celular","recurrence":{"kind":"INSTALLMENTS","months":3}}""");
+            long id = created.get(1).get("id").asLong();
+
+            mvc.perform(auth(get("/api/v1/transactions/" + id + "/installments")))
+                    .andExpect(jsonPath("$", hasSize(3)))
+                    .andExpect(jsonPath("$[0].installment").value("1/3"));
+
+            mvc.perform(auth(post("/api/v1/transactions/" + id + "/installments/restructure"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"day\":31,\"count\":4,\"amount\":\"80.00\",\"account\":\"Cartão Nubank\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(4)))
+                    .andExpect(jsonPath("$[3].installment").value("4/4"))
+                    .andExpect(jsonPath("$[1].date").value("2026-02-28"))   // dia 31 em fevereiro
+                    .andExpect(jsonPath("$[0].amount").value("80.00"));
+
+            mvc.perform(auth(get("/api/v1/transactions")).param("q", "Celular"))
+                    .andExpect(jsonPath("$.totalItems").value(4));
+
+            long single = createTransaction("{\"type\":\"DEBIT\",\"date\":\"2026-01-10\",\"amount\":10,\"account\":\"Itaú\",\"description\":\"Avulso\"}")
+                    .get(0).get("id").asLong();
+            mvc.perform(auth(post("/api/v1/transactions/" + single + "/installments/restructure"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"day\":5,\"count\":2,\"amount\":\"5\",\"account\":\"Itaú\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.detail").value("Este lançamento não é parcelado."));
+            mvc.perform(auth(post("/api/v1/transactions/" + id + "/installments/restructure"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"day\":40,\"count\":0,\"amount\":\"-1\",\"account\":\"\"}"))
+                    .andExpect(status().isBadRequest());
         }
 
         @Test
@@ -522,6 +577,27 @@ class ApiIntegrationTest {
                             .param("account", "Itaú"))
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.detail", containsString("colunas")));
+        }
+
+        @Test
+        @DisplayName("restaurar backup: importa, e restaurar de novo não duplica")
+        void restoreBackup() throws Exception {
+            String csv = "data,descricao,valor,tipo,categoria,conta,parcela\n"
+                    + "2026-02-01,Mercado,120.50,DEBIT,Alimentação,Itaú,Única\n"
+                    + "2026-02-02,Salário,5000.00,INCOME,,Itaú,Única\n"
+                    + "linha quebrada\n";
+            var file = new MockMultipartFile("file", "backup.csv", "text/csv", csv.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+            mvc.perform(auth(multipart("/api/v1/backup/restore").file(file)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.imported").value(2))
+                    .andExpect(jsonPath("$.skipped").value(0));
+            mvc.perform(auth(multipart("/api/v1/backup/restore").file(file)))
+                    .andExpect(jsonPath("$.imported").value(0))
+                    .andExpect(jsonPath("$.skipped").value(2));
+            mvc.perform(auth(multipart("/api/v1/backup/restore")
+                            .file(new MockMultipartFile("file", "x.csv", "text/csv", "nada\n".getBytes()))))
+                    .andExpect(status().isUnprocessableEntity());
         }
 
         @Test

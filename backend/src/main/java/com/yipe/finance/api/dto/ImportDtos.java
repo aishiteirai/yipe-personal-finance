@@ -47,4 +47,7 @@ public final class ImportDtos {
     public record ImportConfirm(Set<Integer> include, Map<Integer, String> types, Map<Integer, String> categories) {}
 
     public record ImportResult(int imported, int ignored) {}
+
+    /** @param skipped já existiam (ignorados) · @param errors linhas que não puderam ser lidas */
+    public record BackupRestoreResult(int imported, int skipped, int errors) {}
 }

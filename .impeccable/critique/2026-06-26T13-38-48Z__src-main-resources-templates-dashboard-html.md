@@ -8,6 +8,9 @@ p3_count: 1
 timestamp: 2026-06-26T13-38-48Z
 slug: src-main-resources-templates-dashboard-html
 ---
+
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
 ## Critique: Dashboard (`dashboard.html`)
 
 ---

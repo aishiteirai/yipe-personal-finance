@@ -3,6 +3,9 @@ name: yipe-spring-explainer
 description: Explica conceitos do Spring Boot, arquitetura em camadas e finalidade de cada componente no contexto do projeto YIPE Personal Finances.
 ---
 
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
+
 ## Sobre esta skill
 
 Esta skill ensina conceitos de Spring Boot de forma didática. Use quando o usuário perguntar "como funciona...", "qual a finalidade de...", "me explica...", ou quiser entender a arquitetura geral.

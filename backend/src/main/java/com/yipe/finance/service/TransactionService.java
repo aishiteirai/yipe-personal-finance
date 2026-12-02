@@ -112,11 +112,22 @@ public class TransactionService {
                 ));
     }
 
+    /** Parcelas da mesma compra (mesma descrição, conta e valor, com parcela "k/n"), em ordem de data. */
+    public List<Transaction> installmentGroupOf(Transaction t) {
+        return repository.findInstallmentGroup(t.getDescricao(), t.getConta(), t.getValor()).stream()
+                .filter(x -> x.getParcela() != null && x.getParcela().contains("/"))
+                .toList();
+    }
+
+    /**
+     * Refaz as parcelas de uma compra a partir do mês da primeira: novo dia, quantidade, valor de cada parcela
+     * e conta/cartão. Devolve as parcelas novas.
+     */
     @Transactional
-    public void restructure(String descricao, String conta, BigDecimal valor,
+    public List<Transaction> restructure(String descricao, String conta, BigDecimal valor,
                             int novoDia, int novaQuantidade, BigDecimal novoValor, String novaConta) {
         List<Transaction> oldGroup = repository.findInstallmentGroup(descricao, conta, valor);
-        if (oldGroup.isEmpty()) return;
+        if (oldGroup.isEmpty()) return List.of();
 
         Transaction first = oldGroup.get(0);
         repository.deleteAll(oldGroup);
@@ -144,6 +155,7 @@ public class TransactionService {
             novas.add(t);
         }
         repository.saveAll(novas);
+        return novas;
     }
 
     public List<Transaction> findAll() {

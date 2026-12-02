@@ -1,6 +1,6 @@
 # Design
 
-> Design system for YIPE Personal Finances. Dark-theme, Bootstrap 5.3 native, data-focused financial dashboard.
+> Design system for YIPE Personal Finances. Dark theme, data-focused, mobile-first. Implemented with Ionic 9 (mode `md`) in `frontend/`: tokens in `frontend/src/theme/variables.css`, screen styles in `frontend/src/theme/app.css`.
 
 ## Theme
 
@@ -45,7 +45,7 @@ Committed — the dark surface carries 60%+ of the UI. Accent blue is the single
 
 ## Spacing scale
 
-Bootstrap 5 native. Core units:
+Ionic defaults plus `frontend/src/theme/app.css`. Core units:
 - Card padding: 1rem–1.25rem
 - Section margin: 1.5rem
 - Grid gap: 0.75rem
@@ -88,11 +88,11 @@ Bottom-right stacked. Surface bg + left 4px color border (semantic). 5s auto-dis
 
 ### Loading Skeletons
 
-Shimmer animation (surface → surface-hover → surface). Used on chart grid and table rows during HTMX swaps.
+`IonSkeletonText` (animated) while data loads; lists use `LoadingList` (`frontend/src/components/States.tsx`).
 
 ## Icons
 
-Bootstrap Icons 1.11. Full mapping in `docs/design.md`. Key icons:
+Ionicons 8 (outline variants). Key icons:
 - Logo: `bi-lightning-fill`
 - Dashboard: `bi-bar-chart-fill`
 - Transactions: `bi-cash-stack`
@@ -104,12 +104,9 @@ Bootstrap Icons 1.11. Full mapping in `docs/design.md`. Key icons:
 
 ## Interaction patterns
 
-### HTMX
+### Data loading
 
-- **Filtered table:** `hx-get="/path?..." hx-target="#table-body" hx-trigger="change"`
-- **Inline edit:** `hx-get` loads form, `hx-put` submits and swaps row
-- **Chart refresh:** `hx-get` replaces chart area, Alpine re-inits Chart.js
-- **Loading states:** `hx-indicator` targets skeleton elements
+TanStack Query (cache, retry, refetch on focus) with pull-to-refresh (`IonRefresher`) on list screens.
 
 ### Alpine.js
 
@@ -126,4 +123,4 @@ Chart.js 4.4.7. Five chart types on dashboard:
 4. Balance waterfall (bar)
 5. Yearly comparison (stacked bar)
 
-Chart colors use a 10-color categorical palette (`#1f77b4`, `#ff7f0e`, etc.). Charts reinitialize on HTMX swap via `htmx:afterSwap` event.
+Charts are plain CSS bars (Início, Relatórios, Orçamento) using `--yipe-accent`; the current period uses `--yipe-success`, budget thresholds use warning/danger.

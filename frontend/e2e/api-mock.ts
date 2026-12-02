@@ -16,8 +16,10 @@ export const dashboard = {
   year: 2026, month: 3, balance: '1500.00', invested: '300.00',
   today: { credit: '0.00', debit: '32.50' },
   monthTotals: { income: '5000.00', expenses: '2908.00', invested: '800.00', net: '1292.00' },
-  daily: [], byCategory: [{ category: 'Transporte', amount: '1357.00' }, { category: 'Lazer', amount: '367.00' }],
-  flows: [], yearByCategory: {},
+  daily: [{ day: 3, amount: '40.00' }, { day: 10, amount: '120.00' }],
+  byCategory: [{ category: 'Transporte', amount: '1357.00' }, { category: 'Lazer', amount: '367.00' }],
+  flows: [{ source: 'Itaú', target: 'Transporte', amount: '1357.00' }],
+  yearByCategory: { Transporte: ['100.00', '200.00', '1357.00', ...Array(9).fill('0.00')], Lazer: ['50.00', ...Array(11).fill('0.00')] },
 };
 
 /** Vencimento daqui a 10 dias (ISO, horário local): gera avisos futuros nos testes do app. */
@@ -191,6 +193,30 @@ export async function mockApi(page: Page, opts: { loggedIn?: boolean; transactio
       state.transactions.unshift(...created);
       return json(201, created);
     }
+    if (path === '/transactions/bulk-update' && method === 'POST') {
+      for (const t of state.transactions) {
+        if (body.ids.includes(t.id)) {
+          if (body.category) t.category = body.category;
+          if (body.account) t.account = body.account;
+        }
+      }
+      return json(200, { updated: body.ids.length });
+    }
+    const inst = /^\/transactions\/(\d+)\/installments(\/restructure)?$/.exec(path);
+    if (inst) {
+      const base = state.transactions.find((t) => t.id === Number(inst[1]));
+      if (!base) return json(404, { status: 404, detail: 'Lançamento não encontrado' });
+      const group = state.transactions.filter((t) => t.description === base.description && String(t.installment).includes('/'));
+      if (!inst[2]) return json(200, group);
+      state.transactions = state.transactions.filter((t) => !group.includes(t));
+      const novas = Array.from({ length: body.count }, (_, i) => tx({
+        id: 500 + i, description: base.description, type: base.type, amount: body.amount, account: body.account,
+        installment: `${i + 1}/${body.count}`, date: `2026-0${i + 1}-${String(body.day).padStart(2, '0')}`,
+      }));
+      state.transactions.unshift(...novas);
+      return json(200, novas);
+    }
+    if (path === '/backup/restore' && method === 'POST') return json(200, { imported: 2, skipped: 1, errors: 0 });
     const m = /^\/transactions\/(\d+)$/.exec(path);
     if (m) {
       const id = Number(m[1]);

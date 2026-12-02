@@ -5,6 +5,8 @@ import com.yipe.finance.api.dto.TransactionDtos.*;
 import com.yipe.finance.dto.TransactionDTO;
 import com.yipe.finance.entity.TransactionType;
 import com.yipe.finance.exception.ResourceNotFoundException;
+import com.yipe.finance.repository.AccountRepository;
+import com.yipe.finance.repository.CardRepository;
 import com.yipe.finance.repository.TransactionRepository;
 import com.yipe.finance.repository.TransactionSpecs;
 import com.yipe.finance.service.TransactionService;
@@ -31,10 +33,15 @@ public class TransactionsApiController {
 
     private final TransactionService service;
     private final TransactionRepository repository;
+    private final AccountRepository accounts;
+    private final CardRepository cards;
 
-    public TransactionsApiController(TransactionService service, TransactionRepository repository) {
+    public TransactionsApiController(TransactionService service, TransactionRepository repository,
+                                     AccountRepository accounts, CardRepository cards) {
         this.service = service;
         this.repository = repository;
+        this.accounts = accounts;
+        this.cards = cards;
     }
 
     @Operation(summary = "Busca lançamentos (mais recentes primeiro), com filtros opcionais e paginação")
@@ -114,6 +121,27 @@ public class TransactionsApiController {
     public BulkResult bulkUpdate(@Valid @RequestBody BulkUpdate body) {
         service.bulkUpdate(body.ids(), body.account(), body.category());
         return new BulkResult(repository.findAllById(body.ids()).size());
+    }
+
+    @Operation(summary = "Parcelas da mesma compra deste lançamento (vazio se não for parcelado)")
+    @GetMapping("/{id}/installments")
+    public List<TransactionView> installments(@PathVariable Long id) {
+        var t = service.findById(id).orElseThrow(() -> new ResourceNotFoundException("Lançamento", id));
+        return service.installmentGroupOf(t).stream().map(TransactionView::of).toList();
+    }
+
+    @Operation(summary = "Refaz as parcelas da compra deste lançamento (dia, quantidade, valor e conta/cartão)")
+    @PostMapping("/{id}/installments/restructure")
+    public List<TransactionView> restructure(@PathVariable Long id, @Valid @RequestBody RestructureInstallments body) {
+        var t = service.findById(id).orElseThrow(() -> new ResourceNotFoundException("Lançamento", id));
+        if (service.installmentGroupOf(t).isEmpty()) {
+            throw new IllegalArgumentException("Este lançamento não é parcelado.");
+        }
+        if (!accounts.existsById(body.account()) && !cards.existsById(body.account())) {
+            throw new IllegalArgumentException("Conta ou cartão não encontrado: " + body.account());
+        }
+        return service.restructure(t.getDescricao(), t.getConta(), t.getValor(), body.day(), body.count(),
+                body.amount(), body.account()).stream().map(TransactionView::of).toList();
     }
 
     private static String blankToNull(String s) {

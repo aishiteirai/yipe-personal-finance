@@ -5,21 +5,26 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
-import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
-import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
-import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
 
-import javax.sql.DataSource;
-
+/**
+ * Segurança de tudo que não é /api/** (essa parte fica em ApiSecurityConfig, com token Bearer).
+ *
+ * <ul>
+ *   <li>Frontend (/app) e redirecionamentos dos endereços antigos: públicos (os dados vêm da API, que exige token).</li>
+ *   <li>Documentação da API (/swagger-ui.html, /v3/api-docs): usuário e senha do YIPE por HTTP Basic.</li>
+ *   <li>Console do H2 (só existe no perfil dev): mesmo HTTP Basic.</li>
+ * </ul>
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -32,49 +37,19 @@ public class SecurityConfig {
     @Value("${yipe.auth.password:admin}")
     private String password;
 
-    @Value("${yipe.auth.remember-me-days:90}")
-    private int rememberMeDays;
-
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, HandlerMappingIntrospector introspector,
-                                           UserDetailsService userDetailsService,
-                                           PersistentTokenRepository tokenRepository) throws Exception {
-        MvcRequestMatcher.Builder mvc = new MvcRequestMatcher.Builder(introspector);
-
+    @Order(2)
+    public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(mvc.pattern("/login"), mvc.pattern("/css/**"),
-                        mvc.pattern("/js/**"), mvc.pattern("/icons/**"),
-                        mvc.pattern("/manifest.webmanifest"), mvc.pattern("/favicon.ico"),
-                        mvc.pattern("/h2-console/**"),
-                        // Frontend novo: arquivos estáticos públicos; os dados vêm da API, que exige token.
-                        mvc.pattern("/app"), mvc.pattern("/app/**")).permitAll()
-                .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
-                .loginPage("/login")
-                .defaultSuccessUrl("/dashboard", true)
-                .permitAll()
-            )
-            // Mantém o login no app do celular por semanas, sem pedir senha a cada abertura.
-            // Tokens persistidos no banco (tabela persistent_logins): sobrevivem a reinícios do servidor.
-            .rememberMe(remember -> remember
-                .tokenRepository(tokenRepository)
-                .tokenValiditySeconds(rememberMeDays * 24 * 60 * 60)
-                .userDetailsService(userDetailsService)
-            )
-            .logout(logout -> logout
-                .logoutSuccessUrl("/login?logout")
-                .deleteCookies("JSESSIONID", "remember-me")
-                .permitAll()
-            )
-            .csrf(csrf -> csrf
-                .ignoringRequestMatchers(mvc.pattern("/h2-console/**"))
-            )
-            .headers(headers -> headers
-                .frameOptions(frame -> frame.sameOrigin())
-            );
-
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/h2-console/**").authenticated()
+                .anyRequest().permitAll())
+            .httpBasic(basic -> basic.realmName("YIPE"))
+            .formLogin(form -> form.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // Sem formulários nem cookies de sessão: não há o que proteger com CSRF fora da API.
+            .csrf(csrf -> csrf.disable())
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));   // console do H2 usa frames
         return http.build();
     }
 
@@ -95,12 +70,5 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public PersistentTokenRepository persistentTokenRepository(DataSource dataSource) {
-        JdbcTokenRepositoryImpl repository = new JdbcTokenRepositoryImpl();
-        repository.setDataSource(dataSource);
-        return repository;
     }
 }
