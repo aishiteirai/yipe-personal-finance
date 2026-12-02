@@ -294,6 +294,56 @@
         }
       }
     },
+    "/api/v1/budget/settings": {
+      "get": {
+        "tags": [
+          "Or\u00e7amento"
+        ],
+        "summary": "Configura\u00e7\u00e3o salva do or\u00e7amento (padr\u00e3o: 50/30/20)",
+        "operationId": "getSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetSettingsDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Or\u00e7amento"
+        ],
+        "summary": "Salva a configura\u00e7\u00e3o do or\u00e7amento (porcentagens somando 100, categorias de cada grupo)",
+        "operationId": "saveSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetSettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetSettingsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{name}": {
       "put": {
         "tags": [
@@ -1124,7 +1174,7 @@
         "tags": [
           "Or\u00e7amento"
         ],
-        "summary": "Or\u00e7amento 50/30/20 do m\u00eas: teto e gasto de necessidades, desejos e investimentos",
+        "summary": "Or\u00e7amento do m\u00eas: teto e gasto de necessidades, desejos e investimentos. Usa a configura\u00e7\u00e3o salva; os par\u00e2metros opcionais a substituem s\u00f3 nesta consulta.",
         "operationId": "budget",
         "parameters": [
           {
@@ -1159,8 +1209,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 50
+              "format": "int32"
             }
           },
           {
@@ -1169,8 +1218,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 30
+              "format": "int32"
             }
           },
           {
@@ -1179,8 +1227,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "default": 20
+              "format": "int32"
             }
           },
           {
@@ -1430,6 +1477,53 @@
             "minimum": 1,
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "BudgetSettingsDto": {
+        "required": [
+          "investPercent",
+          "needsCategories",
+          "needsPercent",
+          "wantsCategories",
+          "wantsPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "needsPercent": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "wantsPercent": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "investPercent": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "baseIncome": {
+            "type": "string",
+            "format": "decimal",
+            "example": 1234.56
+          },
+          "needsCategories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsCategories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

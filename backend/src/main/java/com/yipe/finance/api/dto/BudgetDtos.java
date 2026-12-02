@@ -1,6 +1,11 @@
 package com.yipe.finance.api.dto;
 
+import com.yipe.finance.entity.BudgetSettings;
 import com.yipe.finance.service.BudgetService;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -22,6 +27,23 @@ public final class BudgetDtos {
                     new Bucket(b.getPctWants(), b.getCeilingWants(), b.getSpentWants(), b.getPctSpentWants().doubleValue()),
                     new Bucket(b.getPctInvest(), b.getCeilingInvest(), b.getSpentInvest(), b.getPctSpentInvest().doubleValue()),
                     b.getCatNeeds(), b.getCatWants(), b.getAllCategories());
+        }
+    }
+
+    /**
+     * Configuração salva do orçamento.
+     *
+     * @param baseIncome renda usada como base; null = renda real do mês (ou a prevista pelos salários)
+     */
+    public record BudgetSettingsDto(@NotNull @Min(0) @Max(100) Integer needsPercent,
+                                    @NotNull @Min(0) @Max(100) Integer wantsPercent,
+                                    @NotNull @Min(0) @Max(100) Integer investPercent,
+                                    @Schema(nullable = true) @Money BigDecimal baseIncome,
+                                    @NotNull List<String> needsCategories,
+                                    @NotNull List<String> wantsCategories) {
+        public static BudgetSettingsDto of(BudgetSettings s) {
+            return new BudgetSettingsDto(s.getPctNecessidades(), s.getPctDesejos(), s.getPctInvestimentos(),
+                    s.getRendaBase(), s.getCategoriasNecessidades(), s.getCategoriasDesejos());
         }
     }
 }

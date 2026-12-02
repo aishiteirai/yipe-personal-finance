@@ -1,17 +1,22 @@
-import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonPage, IonTitle, IonToolbar } from '@ionic/react';
-import { barChartOutline, cloudUploadOutline, logOutOutline, openOutline, settingsOutline } from 'ionicons/icons';
+import {
+  IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonPage, IonTitle, IonToolbar,
+} from '@ionic/react';
+import { barChartOutline, cloudUploadOutline, downloadOutline, logOutOutline, openOutline, settingsOutline } from 'ionicons/icons';
+import { downloadFile } from '../api/client';
+import { useNotify } from '../lib/useNotify';
 import { useAuth } from '../auth/AuthProvider';
-
-/** Telas ainda não migradas abrem a versão antiga (completa), no mesmo servidor. */
-const LEGACY = [
-  { href: '/budget', label: 'Orçamento', icon: barChartOutline },
-  { href: '/import-export', label: 'Importar extrato / backup', icon: cloudUploadOutline },
-  { href: '/settings', label: 'Contas, cartões e categorias', icon: settingsOutline },
-  { href: '/dashboard', label: 'Versão antiga completa', icon: openOutline },
-];
 
 export default function Mais() {
   const { logout } = useAuth();
+  const notify = useNotify();
+
+  async function backup() {
+    try {
+      await downloadFile('/export', 'yipe_backup.csv');
+    } catch {
+      notify('Não foi possível baixar o backup.', 'error');
+    }
+  }
   return (
     <IonPage>
       <IonHeader>
@@ -22,19 +27,33 @@ export default function Mais() {
       <IonContent>
         <div className="page-narrow">
           <IonList inset>
-            <IonListHeader>
-              <IonLabel>Ainda na versão antiga</IonLabel>
-            </IonListHeader>
-            {LEGACY.map((l) => (
-              <IonItem key={l.href} href={l.href} detail>
-                <IonIcon icon={l.icon} slot="start" aria-hidden="true" />
-                <IonLabel>{l.label}</IonLabel>
-              </IonItem>
-            ))}
+            <IonItem routerLink="/orcamento" detail>
+              <IonIcon icon={barChartOutline} slot="start" aria-hidden="true" />
+              <IonLabel>Orçamento</IonLabel>
+            </IonItem>
+            <IonItem routerLink="/importar" detail>
+              <IonIcon icon={cloudUploadOutline} slot="start" aria-hidden="true" />
+              <IonLabel>Importar extrato do banco</IonLabel>
+            </IonItem>
+            <IonItem routerLink="/configuracoes" detail>
+              <IonIcon icon={settingsOutline} slot="start" aria-hidden="true" />
+              <IonLabel>Contas, cartões e categorias</IonLabel>
+            </IonItem>
           </IonList>
-          <IonNote className="ion-padding-horizontal muted" style={{ display: 'block' }}>
-            A versão antiga pede o login dela na primeira vez. Essas telas serão migradas nas próximas atualizações.
-          </IonNote>
+          <IonList inset>
+            <IonListHeader><IonLabel>Outros</IonLabel></IonListHeader>
+            <IonItem button detail={false} onClick={backup}>
+              <IonIcon icon={downloadOutline} slot="start" aria-hidden="true" />
+              <IonLabel>
+                Baixar backup (CSV)
+                <p>Todos os lançamentos; restaure pela versão antiga, se precisar</p>
+              </IonLabel>
+            </IonItem>
+            <IonItem href="/dashboard" detail>
+              <IonIcon icon={openOutline} slot="start" aria-hidden="true" />
+              <IonLabel>Versão antiga completa</IonLabel>
+            </IonItem>
+          </IonList>
           <IonList inset>
             <IonItem button detail={false} onClick={() => logout()}>
               <IonIcon icon={logOutOutline} slot="start" color="danger" aria-hidden="true" />

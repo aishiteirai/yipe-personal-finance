@@ -60,3 +60,16 @@ export function groupByDay(items: Transaction[]): DayGroup[] {
   }
   return groups;
 }
+
+/** Rótulos curtos de cada tipo, na ordem em que aparecem nas listas. */
+export const TYPE_LABELS: Record<TransactionType, string> = {
+  DEBIT: 'Débito/Pix',
+  CREDIT: 'Crédito',
+  VR: 'VR',
+  INCOME: 'Entrada',
+  INVESTMENT: 'Investimento',
+  RESERVE: 'Reserva',
+  INVOICE_PAYMENT: 'Pagamento de fatura',
+  ADJUSTMENT_INCOME: 'Ajuste de entrada',
+  ADJUSTMENT_EXPENSE: 'Ajuste de saída',
+};
