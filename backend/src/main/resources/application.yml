@@ -36,21 +36,12 @@ spring:
     # Os dados de teste (db/dev-seed) só rodam no perfil dev; não falhe se um banco antigo já os aplicou.
     ignore-migration-patterns: "*:missing"
 
-  thymeleaf:
-    cache: false
-    prefix: classpath:/templates/
-    suffix: .html
-    mode: HTML
-
 server:
   port: ${PORT:8080}
   # Redirects relativos: funciona atrás do `tailscale serve` (HTTPS) ou de qualquer proxy.
   forward-headers-strategy: native
   tomcat:
     use-relative-redirects: true
-  servlet:
-    session:
-      timeout: 7d
   mime-mappings:
     webmanifest: application/manifest+json
 
@@ -59,7 +50,6 @@ yipe:
     # Defina YIPE_USER e YIPE_PASSWORD antes de expor o servidor ao celular.
     username: ${YIPE_USER:admin}
     password: ${YIPE_PASSWORD:admin}
-    remember-me-days: 90
   api:
     # Origens que podem chamar /api/v1 pelo navegador: o app Android (Capacitor serve em https://localhost)
     # e o Vite em desenvolvimento. Separe por vírgula.

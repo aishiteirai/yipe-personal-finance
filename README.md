@@ -13,7 +13,7 @@ Detalhes e decisões: [`docs/arquitetura.md`](docs/arquitetura.md).
 
 ## Começando
 
-Requisitos: Java 21, Maven, Node 22+.
+Requisitos: Java 21, Maven, Node 22+ (para as telas).
 
 ```bash
 make              # lista os comandos
@@ -22,9 +22,9 @@ make dev          # backend em modo dev (banco em memória + dados de exemplo)
 make test         # testes de todas as partes
 ```
 
-**Telas novas (mobile-first):** com o backend rodando, abra **`/app`** (ex.: `http://localhost:8080/app`, ou
-`https://SEU-PC.ts.net/app` no celular). Já tem todas as telas do dia a dia (Início, Lançar, Extrato, Faturas, Importar, Orçamento, Configurações); a versão antiga segue em `/dashboard`.
-O `make run` inclui as telas novas automaticamente se o Node estiver instalado.
+Com o backend rodando, abra **`/app`** (ex.: `http://localhost:8080/app`, ou `https://SEU-PC.ts.net/app` no
+celular; "Adicionar à tela inicial" instala como app). O `make run` inclui as telas se o Node estiver instalado.
+No Android, use o app (APK em *Releases*). Documentação da API: `/swagger-ui.html` (usuário e senha do YIPE).
 
 Desenvolvendo o frontend:
 

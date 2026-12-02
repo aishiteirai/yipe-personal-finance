@@ -30,4 +30,4 @@ Not like traditional bank apps. Avoid heavy, cluttered bank UIs — dense tables
 
 ## Accessibility & Inclusion
 
-Standard web best practices. No specific WCAG level target beyond what Bootstrap's dark theme provides. Reasonable contrast, semantic HTML, keyboard navigation where it matters.
+Standard web best practices. No specific WCAG level target; follow Ionic's accessible components and the dark tokens in DESIGN.md. Reasonable contrast, semantic HTML, keyboard navigation where it matters.

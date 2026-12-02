@@ -1,5 +1,8 @@
 # YIPE — Development Roadmap
 
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
+
 Living document. Reflects current priorities, in-progress work, known issues, and future plans.
 
 ---

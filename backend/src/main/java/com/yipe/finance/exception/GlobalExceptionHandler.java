@@ -1,58 +1,44 @@
 package com.yipe.finance.exception;
 
-import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.view.json.MappingJackson2JsonView;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.time.LocalDateTime;
-
-@ControllerAdvice
+/**
+ * Erros fora dos controllers da API (que têm o ApiExceptionHandler): rotas inexistentes e falhas inesperadas.
+ * Sempre em JSON (Problem Details), já que não há mais telas renderizadas no servidor.
+ */
+@RestControllerAdvice
+@Order(Ordered.LOWEST_PRECEDENCE)
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ModelAndView handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
-        return errorView(404, ex.getMessage(), request);
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ProblemDetail notFound(NoResourceFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, "Não encontrado.");
     }
 
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ModelAndView handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
-        return errorView(404, "Página não encontrada.", request);
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ProblemDetail resourceNotFound(ResourceNotFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
-    public ModelAndView handleGeneric(Exception ex, HttpServletRequest request) {
-        log.error("Unexpected error processing {}: {}", request.getRequestURI(), ex.getMessage(), ex);
-        return errorView(500, "Ocorreu um erro inesperado.", request);
+    public ProblemDetail unexpected(Exception ex) {
+        log.error("Erro inesperado", ex);
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado.");
     }
 
-    private ModelAndView errorView(int status, String message, HttpServletRequest request) {
-        if (request.getRequestURI().startsWith("/api/")) {
-            // Rotas inexistentes da API não passam pelo ApiExceptionHandler (não há controller): responde JSON.
-            MappingJackson2JsonView json = new MappingJackson2JsonView();
-            json.setContentType("application/problem+json");
-            json.setExtractValueFromSingleKeyModel(true);
-            ModelAndView mv = new ModelAndView(json, "problem", java.util.Map.of(
-                    "type", "about:blank",
-                    "title", HttpStatus.valueOf(status).getReasonPhrase(),
-                    "status", status,
-                    "detail", message));
-            mv.setStatus(HttpStatus.valueOf(status));
-            return mv;
-        }
-        ModelAndView mv = new ModelAndView("error");
-        mv.setStatus(HttpStatus.valueOf(status));
-        mv.addObject("status", status);
-        mv.addObject("message", message);
-        mv.addObject("path", request.getRequestURI());
-        mv.addObject("timestamp", LocalDateTime.now());
-        return mv;
+    private static ProblemDetail problem(HttpStatus status, String detail) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(status, detail);
+        p.setTitle(status.getReasonPhrase());
+        return p;
     }
 }

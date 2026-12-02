@@ -10,6 +10,9 @@ permission:
   list: allow
 ---
 
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
+
 # YIPE Test Generator Agent
 
 You specialize in writing tests for YIPE Personal Finances. Given a class, you generate comprehensive tests.

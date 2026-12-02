@@ -1,5 +1,8 @@
 # YIPE Personal Finances — Skills & Agents Guide
 
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
+
 This document explains all the OpenCode skills and custom agents installed
 for the YIPE Personal Finances project (Spring Boot migration from Python/Streamlit).
 

@@ -119,7 +119,6 @@ npx cap open android   # abre no Android Studio; ou: cd android && ./gradlew ass
 - O endereço do servidor e o token ficam no armazenamento do app. Quem atualizar de uma versão anterior não
   precisa digitar o endereço de novo: o salvo pela tela de conexão antiga é reaproveitado.
 - O backend libera CORS para a origem do app (`https://localhost`); veja `yipe.api.cors-origins`.
-- "Versão antiga completa" (Mais) abre as telas antigas no servidor, dentro do app; o botão voltar retorna.
 - O botão "voltar" do Android navega para a tela anterior e, na primeira, fecha o app (plugin `@capacitor/app`).
 - Ícone e splash: `mobile/assets/` → `npm run assets` regenera os recursos Android.
 

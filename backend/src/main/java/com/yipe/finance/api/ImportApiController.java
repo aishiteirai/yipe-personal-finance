@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -66,6 +67,23 @@ public class ImportApiController {
         Map<Integer, String> categories = body.categories() == null ? Map.of() : body.categories();
         StatementImportService.Result r = statementImport.confirm(preview, include, types, categories);
         return new ImportResult(r.importadas(), r.ignoradas());
+    }
+
+    @Operation(summary = "Restaura um backup CSV do YIPE (gerado por GET /export). Lançamentos já existentes "
+            + "são ignorados, então restaurar o mesmo arquivo duas vezes não duplica.")
+    @PostMapping(value = "/backup/restore", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public BackupRestoreResult restore(@RequestParam("file") MultipartFile file) throws Exception {
+        List<String[]> rows;
+        try (var reader = new java.io.BufferedReader(
+                new java.io.InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+            rows = backup.parseRows(reader);
+        }
+        if (rows.isEmpty()) {
+            throw new com.yipe.finance.importer.StatementFormatException(
+                    "Nenhuma linha válida. O arquivo precisa ser um backup CSV gerado pelo YIPE.");
+        }
+        ImportExportService.ImportResult r = backup.confirmImport(rows);
+        return new BackupRestoreResult(r.imported(), r.skipped(), r.errors());
     }
 
     @Operation(summary = "Backup de todos os lançamentos em CSV (formato próprio do YIPE)")

@@ -3,6 +3,9 @@ name: yipe-security
 description: Spring Security form login configuration for YIPE Personal Finances. Single-user setup, CSRF protection, password encoding.
 ---
 
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
+
 ## YIPE Security Conventions
 
 ### SecurityConfig Structure

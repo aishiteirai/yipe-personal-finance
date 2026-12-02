@@ -228,3 +228,49 @@ export function useUpcomingInvoices() {
     queryFn: () => api<Schemas['UpcomingInvoice'][]>('/invoices/upcoming'),
   });
 }
+
+// ---------------- Etapa 5: funções que vieram das telas antigas ----------------
+
+export function useBulkUpdate() {
+  const invalidate = useInvalidateTransactions();
+  return useMutation({
+    mutationFn: (body: Schemas['BulkUpdate']) =>
+      api<Schemas['BulkResult']>('/transactions/bulk-update', { method: 'POST', body: JSON.stringify(body) }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useInstallments(id: number | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['transactions', 'installments', id],
+    queryFn: () => api<Schemas['TransactionView'][]>(`/transactions/${id}/installments`),
+    enabled: enabled && id !== undefined,
+  });
+}
+
+export function useRestructureInstallments() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: Schemas['RestructureInstallments'] }) =>
+      api<Schemas['TransactionView'][]>(`/transactions/${id}/installments/restructure`, {
+        method: 'POST', body: JSON.stringify(body),
+      }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ['transactions'] }),
+      qc.invalidateQueries({ queryKey: ['dashboard'] }),
+      qc.invalidateQueries({ queryKey: ['invoices'] }),
+    ]),
+  });
+}
+
+export function useRestoreBackup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.append('file', file);
+      return api<Schemas['BackupRestoreResult']>('/backup/restore', { method: 'POST', body: form });
+    },
+    onSuccess: () => qc.invalidateQueries(),
+  });
+}

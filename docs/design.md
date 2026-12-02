@@ -1,5 +1,8 @@
 # YIPE Design System
 
+> ⚠️ **Desatualizado (etapa 5):** as telas Thymeleaf/HTMX/Bootstrap foram removidas. O frontend agora é React + Ionic em `frontend/` e o backend é só a API `/api/v1`. Veja `docs/arquitetura.md` e o `CLAUDE.md` antes de seguir qualquer instrução abaixo.
+
+
 ## Tech Stack
 
 - **CSS:** Bootstrap 5.3.3 (native dark mode via `data-bs-theme="dark"`) + custom `yipe.css`

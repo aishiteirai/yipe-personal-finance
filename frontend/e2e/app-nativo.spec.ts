@@ -79,9 +79,6 @@ test('app: aproveita o endereço salvo pela tela de conexão antiga e permite tr
 
   await expect(page.getByText('Trocar servidor')).toBeVisible();
   await expect(page.getByText('antigo.tail1234.ts.net')).toBeVisible();
-  // Telas antigas apontam para o servidor (o app roda em https://localhost)
-  await expect(page.locator('ion-item', { hasText: 'Versão antiga completa' }))
-    .toHaveAttribute('href', 'https://antigo.tail1234.ts.net/dashboard');
 
   await page.locator('ion-tab-button[tab="inicio"]').click();
   await expect(page.getByText('R$ 1.500,00')).toBeVisible();

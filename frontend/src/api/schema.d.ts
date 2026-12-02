@@ -121,6 +121,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transactions/{id}/installments/restructure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refaz as parcelas da compra deste lançamento (dia, quantidade, valor e conta/cartão) */
+        post: operations["restructure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transactions/bulk-update": {
         parameters: {
             query?: never;
@@ -237,6 +254,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/backup/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restaura um backup CSV do YIPE (gerado por GET /export). Lançamentos já existentes são ignorados, então restaurar o mesmo arquivo duas vezes não duplica. */
+        post: operations["restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -281,6 +315,23 @@ export interface paths {
         get: operations["listAccounts"];
         put?: never;
         post: operations["createAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transactions/{id}/installments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parcelas da mesma compra deste lançamento (vazio se não for parcelado) */
+        get: operations["installments"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -540,6 +591,18 @@ export interface components {
             /** Format: int32 */
             months: number;
         };
+        RestructureInstallments: {
+            /** Format: int32 */
+            day: number;
+            /** Format: int32 */
+            count: number;
+            /**
+             * Format: decimal
+             * @example 1234.56
+             */
+            amount: string;
+            account: string;
+        };
         BulkUpdate: {
             ids: number[];
             account?: string;
@@ -632,6 +695,14 @@ export interface components {
             dueDate: string;
             status: string;
             transactions: components["schemas"]["TransactionView"][];
+        };
+        BackupRestoreResult: {
+            /** Format: int32 */
+            imported: number;
+            /** Format: int32 */
+            skipped: number;
+            /** Format: int32 */
+            errors: number;
         };
         LoginRequest: {
             username: string;
@@ -1176,6 +1247,32 @@ export interface operations {
             };
         };
     };
+    restructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestructureInstallments"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TransactionView"][];
+                };
+            };
+        };
+    };
     bulkUpdate: {
         parameters: {
             query?: never;
@@ -1414,6 +1511,33 @@ export interface operations {
             };
         };
     };
+    restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BackupRestoreResult"];
+                };
+            };
+        };
+    };
     logout: {
         parameters: {
             query?: never;
@@ -1496,6 +1620,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AccountDto"];
+                };
+            };
+        };
+    };
+    installments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TransactionView"][];
                 };
             };
         };

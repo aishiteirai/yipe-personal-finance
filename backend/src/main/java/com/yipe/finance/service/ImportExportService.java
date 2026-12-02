@@ -37,10 +37,6 @@ public class ImportExportService {
         return csv.toString();
     }
 
-    public List<String[]> parsePreview(List<String[]> rows) {
-        return rows.stream().limit(10).toList();
-    }
-
     /**
      * Importa as linhas, pulando as que já existem no banco.
      *
