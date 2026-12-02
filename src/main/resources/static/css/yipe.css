@@ -637,3 +637,14 @@ a:hover {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* ===== App Android (Capacitor) ===== */
+.app-only { display: none !important; }
+html.in-app .app-only { display: block !important; }
+html.in-app body {
+    /* Respeita a barra de status / gestos do Android em tela cheia */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+}

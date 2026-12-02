@@ -2,15 +2,16 @@ spring:
   application:
     name: yipe-finance
 
+  # Banco persistente em arquivo (padrão para uso pessoal). Os dados ficam em ${YIPE_DATA_DIR:./data}.
   datasource:
-    url: jdbc:h2:mem:yipe_finance
+    url: jdbc:h2:file:${YIPE_DATA_DIR:./data}/yipe;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
     username: sa
     password:
 
   h2:
     console:
-      enabled: true
+      enabled: false
       path: /h2-console
 
   jpa:
@@ -26,6 +27,8 @@ spring:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
+    # Os dados de teste (db/dev-seed) só rodam no perfil dev; não falhe se um banco antigo já os aplicou.
+    ignore-migration-patterns: "*:missing"
 
   thymeleaf:
     cache: false
@@ -34,7 +37,23 @@ spring:
     mode: HTML
 
 server:
-  port: 8080
+  port: ${PORT:8080}
+  # Redirects relativos: funciona atrás do `tailscale serve` (HTTPS) ou de qualquer proxy.
+  forward-headers-strategy: native
+  tomcat:
+    use-relative-redirects: true
+  servlet:
+    session:
+      timeout: 7d
+  mime-mappings:
+    webmanifest: application/manifest+json
+
+yipe:
+  auth:
+    # Defina YIPE_USER e YIPE_PASSWORD antes de expor o servidor ao celular.
+    username: ${YIPE_USER:admin}
+    password: ${YIPE_PASSWORD:admin}
+    remember-me-days: 90
 
 ---
 spring:
@@ -42,11 +61,16 @@ spring:
     activate:
       on-profile: dev
 
+  # Dev: banco em memória + dados de exemplo (db/dev-seed).
   datasource:
     url: jdbc:h2:mem:yipe_finance
-    h2:
-      console:
-        enabled: true
+
+  h2:
+    console:
+      enabled: true
+
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-seed
 
   jpa:
     show-sql: true

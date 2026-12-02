@@ -1,0 +1,20 @@
+{
+  "name": "yipe-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Android do YIPE (Capacitor) — abre o servidor YIPE em tela cheia.",
+  "scripts": {
+    "sync": "cap sync android",
+    "assets": "capacitor-assets generate --android --iconBackgroundColor '#0D1117' --iconBackgroundColorDark '#0D1117' --splashBackgroundColor '#0D1117' --splashBackgroundColorDark '#0D1117'",
+    "apk": "cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.7",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.3.7"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "8.3.7"
+  }
+}

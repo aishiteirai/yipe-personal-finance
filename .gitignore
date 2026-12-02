@@ -14,3 +14,7 @@ bin/
 *.log
 .env
 application-prod.yml
+
+# Banco local do YIPE
+data/
+!mobile/android/gradle/wrapper/gradle-wrapper.jar

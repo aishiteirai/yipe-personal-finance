@@ -16,6 +16,8 @@ All 13 migration phases complete. 29 source, 5 test files. Now entering maintena
 - `mvn test` — all tests
 - `mvn compile -q` — fast compile
 - `mvn test-compile -q` — fast test compile
+- `java -jar target/yipe-finance-*.jar` — personal use: persistent H2 file DB in `./data` (`YIPE_DATA_DIR`), creds from `YIPE_USER`/`YIPE_PASSWORD`
+- `cd mobile && npm install && npx cap sync android` — Android app (Capacitor shell); APK built by `.github/workflows/android-apk.yml`. See `documentation/mobile.md`
 
 ## Agents
 - `@yipe-scaffold create module "name"` — full CRUD module
@@ -24,7 +26,8 @@ All 13 migration phases complete. 29 source, 5 test files. Now entering maintena
 
 ## Common Gotchas
 - MapStruct: `componentModel = "spring"` in `@Mapper`, constructor-inject the mapper
-- Flyway: never modify existing migrations, create V{next}
+- Flyway: never modify existing migrations, create V{next}. Sample data lives in `db/dev-seed` (dev profile only)
+- Remember-me uses persistent tokens (`persistent_logins`, V4) so the mobile app stays logged in across restarts
 - HTMX fragments: return `String` (template path), NOT `@ResponseBody`
 - CSRF: use `th:action` on forms, or add hidden `_csrf` input
 - Entity fields: Portuguese (`nome`, `data`, `valor`); DTO fields: English

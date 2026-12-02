@@ -59,13 +59,13 @@
                 <div class="col-md-4">
                     <div class="metric-card">
                         <h6><i class="bi bi-arrow-down-circle text-success"></i> Renda Real (Entradas)</h6>
-                        <h5>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.realIncome, 0, 'COMMA', 2, 'POINT')}"></span></h5>
+                        <h5>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.realIncome, 1, 'POINT', 2, 'COMMA')}"></span></h5>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="metric-card">
                         <h6><i class="bi bi-clock text-info"></i> Renda Esperada (Salários)</h6>
-                        <h5>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.expectedIncome, 0, 'COMMA', 2, 'POINT')}"></span></h5>
+                        <h5>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.expectedIncome, 1, 'POINT', 2, 'COMMA')}"></span></h5>
                     </div>
                 </div>
             </div>
@@ -139,9 +139,9 @@
         <div class="mb-4" th:if="${data.budgetData.pctNeeds + data.budgetData.pctWants + data.budgetData.pctInvest == 100}">
             <div>
                 <strong><i class="bi bi-house"></i> Necessidades</strong>
-                <span class="text-secondary">(Teto: R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingNeeds, 0, 'COMMA', 2, 'POINT')}"></span>)</span>
+                <span class="text-secondary">(Teto: R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingNeeds, 1, 'POINT', 2, 'COMMA')}"></span>)</span>
                 <div class="d-flex align-items-center gap-3 mt-1">
-                    <span style="min-width: 80px;"><strong>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.spentNeeds, 0, 'COMMA', 2, 'POINT')}"></span></strong></span>
+                    <span style="min-width: 80px;"><strong>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.spentNeeds, 1, 'POINT', 2, 'COMMA')}"></span></strong></span>
                     <div class="progress-bar-container flex-grow-1">
                         <div class="progress-bar-fill"
                              th:style="${'width: ' + #numbers.formatDecimal(data.budgetData.displayPctNeeds, 1, 2) + '%; background-color: ' + data.budgetData.barColorNeeds}"></div>
@@ -155,9 +155,9 @@
 
             <div class="mt-4">
                 <strong><i class="bi bi-tv"></i> Desejos e Lazer</strong>
-                <span class="text-secondary">(Teto: R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingWants, 0, 'COMMA', 2, 'POINT')}"></span>)</span>
+                <span class="text-secondary">(Teto: R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingWants, 1, 'POINT', 2, 'COMMA')}"></span>)</span>
                 <div class="d-flex align-items-center gap-3 mt-1">
-                    <span style="min-width: 80px;"><strong>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.spentWants, 0, 'COMMA', 2, 'POINT')}"></span></strong></span>
+                    <span style="min-width: 80px;"><strong>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.spentWants, 1, 'POINT', 2, 'COMMA')}"></span></strong></span>
                     <div class="progress-bar-container flex-grow-1">
                         <div class="progress-bar-fill"
                              th:style="${'width: ' + #numbers.formatDecimal(data.budgetData.displayPctWants, 1, 2) + '%; background-color: ' + data.budgetData.barColorWants}"></div>
@@ -171,9 +171,9 @@
 
             <div class="mt-4">
                 <strong><i class="bi bi-pie-chart"></i> Investimentos e Poupança</strong>
-                <span class="text-secondary">(Teto: R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingInvest, 0, 'COMMA', 2, 'POINT')}"></span>)</span>
+                <span class="text-secondary">(Teto: R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingInvest, 1, 'POINT', 2, 'COMMA')}"></span>)</span>
                 <div class="d-flex align-items-center gap-3 mt-1">
-                    <span style="min-width: 80px;"><strong>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.spentInvest, 0, 'COMMA', 2, 'POINT')}"></span></strong></span>
+                    <span style="min-width: 80px;"><strong>R$ <span th:text="${#numbers.formatDecimal(data.budgetData.spentInvest, 1, 'POINT', 2, 'COMMA')}"></span></strong></span>
                     <div class="progress-bar-container flex-grow-1">
                         <div class="progress-bar-fill"
                              th:style="${'width: ' + #numbers.formatDecimal(data.budgetData.displayPctInvest, 1, 2) + '%; background-color: ' + data.budgetData.barColorInvest}"></div>
@@ -182,7 +182,7 @@
             </div>
             <div th:if="${data.budgetData.spentInvest < data.budgetData.ceilingInvest}" class="alert alert-info d-flex align-items-center gap-2 mt-2">
                 <i class="bi bi-info-circle-fill"></i>
-                <span>Falta aportar R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingInvest - data.budgetData.spentInvest, 0, 'COMMA', 2, 'POINT')}"></span> para bater a meta deste mês.</span>
+                <span>Falta aportar R$ <span th:text="${#numbers.formatDecimal(data.budgetData.ceilingInvest - data.budgetData.spentInvest, 1, 'POINT', 2, 'COMMA')}"></span> para bater a meta deste mês.</span>
             </div>
             <div th:if="${data.budgetData.spentInvest >= data.budgetData.ceilingInvest}" class="alert alert-success d-flex align-items-center gap-2 mt-2">
                 <i class="bi bi-check-circle-fill"></i>
