@@ -27,6 +27,7 @@ All 13 migration phases complete. 29 source, 5 test files. Now entering maintena
 ## Common Gotchas
 - MapStruct: `componentModel = "spring"` in `@Mapper`, constructor-inject the mapper
 - Flyway: never modify existing migrations, create V{next}. Sample data lives in `db/dev-seed` (dev profile only)
+- Bank statement import (OFX/CSV: Itaú, Nubank, Mercado Pago): `importer/` parses, `StatementImportService` classifies/dedups (`id_externo`, V5), `CategorySuggester` learns from history. See `documentation/importacao.md`
 - Remember-me uses persistent tokens (`persistent_logins`, V4) so the mobile app stays logged in across restarts
 - HTMX fragments: return `String` (template path), NOT `@ResponseBody`
 - CSRF: use `th:action` on forms, or add hidden `_csrf` input

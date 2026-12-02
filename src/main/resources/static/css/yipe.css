@@ -648,3 +648,10 @@ html.in-app body {
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
 }
+
+/* ===== Prévia da importação de extrato ===== */
+.import-table select { min-width: 9.5rem; }
+.import-table td:nth-child(3) { min-width: 12rem; }
+@media (max-width: 576px) {
+    .import-actions { position: sticky; bottom: 0; padding: .75rem 0; background: var(--bs-body-bg); }
+}
